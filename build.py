@@ -325,7 +325,7 @@ for f in sorted((SRC / "posts").glob("*.md")):
 POSTS.sort(key=lambda m: m["date"], reverse=True)
 BLOG_DIR = ROOT / "blog"
 for old in BLOG_DIR.glob("*"):
-    if old.name in (".htaccess", "og"): continue
+    if old.name in (".htaccess", "og", "googlea2139d74bd8ea1f8.html"): continue
     shutil.rmtree(old) if old.is_dir() else old.unlink()
 BURLS = []
 def blog_abs(out):
