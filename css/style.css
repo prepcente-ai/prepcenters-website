@@ -410,3 +410,4 @@ html{overflow-x:clip}
 @keyframes rmq{to{transform:translateX(-50%)}}
 @media (max-width:640px){.rmq .rev{flex-basis:300px}.rmq__track{animation-duration:32s}}
 @media (prefers-reduced-motion:reduce){.rmq__track{animation:none}.rmq{overflow-x:auto}}
+@media (max-width:860px){.founder__card{grid-template-columns:1fr}.founder__img{max-width:300px;margin:0 auto}.founder__body{text-align:left}}
