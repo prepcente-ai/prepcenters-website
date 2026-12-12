@@ -290,7 +290,7 @@ nf = f'''<section class="phero"><div class="wrap"><span class="tag">404</span><h
 <section class="section"><div class="wrap"><div class="sgrid">{svc_cards()}</div></div></section>'''
 render("/404.html", "Page not found | Prep Centers", "This page could not be found.", nf, "nf")
 
-shutil.rmtree(ROOT / "blog", ignore_errors=True)
+# blog/ is the blog.prepcenters.co.uk folder (public_html/blog); built separately
 today = datetime.date.today().isoformat()
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in URLS if not u.endswith("/booking/")) + "</urlset>\n")
 (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /\n" if S.get("noindex") else f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
