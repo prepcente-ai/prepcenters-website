@@ -361,3 +361,43 @@ p{margin:0}
 .story__item h3{color:#fff;font-size:22px;margin:8px 0 10px}
 .story__item p{font-size:15.5px}
 @media (max-width:900px){.story__list{grid-template-columns:1fr}.story__list::before{left:8px;right:auto;top:0;bottom:0;width:2px;height:auto}.story__item{padding:0 0 0 40px}.story__item::before{top:4px}}
+.bgfx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:95}
+/* mobile fixes */
+html{overflow-x:clip}
+.order>*,.founder__card>*,.two>*,.journey__in>*,.stack-wrap>*,.hero__in>*{min-width:0}
+@media (max-width:640px){
+ .section{padding:72px 0}
+ .hd{top:10px}
+ .hd__in{height:60px;padding:0 8px 0 12px}
+ .logo img{width:32px}.logo span{font-size:14px;letter-spacing:.12em}
+ .hero{padding-top:120px}
+ .hero__ctas{display:grid;grid-template-columns:1fr;gap:10px}
+ .hero__ctas .btn{width:100%}
+ .hero__trust{gap:10px;flex-direction:column}
+ .scene{height:300px;margin-top:10px}
+ .cube{width:140px;height:140px}
+ .f1{transform:translateZ(70px)}.f2{transform:rotateY(90deg) translateZ(70px)}.f3{transform:rotateY(180deg) translateZ(70px)}.f4{transform:rotateY(-90deg) translateZ(70px)}.f5{transform:rotateX(90deg) translateZ(70px)}.f6{transform:rotateX(-90deg) translateZ(70px)}
+ .cube__f b{font-size:26px}.cube__f img{width:86px}
+ .orbit{width:250px;height:250px}.orbit--2{width:300px;height:300px}
+ .float{font-size:11px;padding:7px 10px}.float--1{top:4px;left:0}.float--2{bottom:34px;right:0}
+ .belt{height:120px;margin-top:20px}
+ .marq__track{font-size:18px;gap:30px}.marq__track span{gap:30px}
+ .shead{margin-bottom:36px}.shead p{font-size:16.5px}
+ .scard{padding:24px}.scard h3{font-size:21px}
+ .order{padding:22px;border-radius:28px;gap:28px}
+ .qf{padding:18px;border-radius:20px}
+ .qf .btn{white-space:normal;text-align:center}
+ .qf__opts label{font-size:13px;padding:7px 11px}
+ .loc{padding:26px;min-height:250px}.loc__flag{font-size:64px}.loc h3{font-size:23px}
+ .cmp__col{padding:26px}
+ .stack__card{padding:26px;min-height:150px}.stack__card h3{margin-top:22px}
+ .founder__card{padding:22px;gap:26px;border-radius:28px}
+ .founder__body .hero__ctas .btn{white-space:normal}
+ .faq details{padding:0 18px}.faq summary{font-size:17px}
+ .phero{padding:130px 0 70px}
+ .map iframe{height:260px}
+ .jstep{padding:24px}.jstep h3{font-size:22px}
+ .rs__track .rev{flex-basis:88%}
+ .ft{padding-top:64px}
+ .wa{width:52px;height:52px;right:14px;bottom:14px}
+}

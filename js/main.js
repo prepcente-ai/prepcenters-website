@@ -17,7 +17,8 @@
   addEventListener("scroll", onScroll, { passive: true });
   /* reveal */
   if ("IntersectionObserver" in window && !reduce) {
-    var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
+    /* replays every time a card comes into view, scrolling down or back up */
+    var io = new IntersectionObserver(function (es) { es.forEach(function (x) { x.target.classList.toggle("in", x.isIntersecting); }); }, { rootMargin: "0px 0px -6% 0px" });
     $$(".rv").forEach(function (el, i) { el.style.transitionDelay = (el.dataset.d || 0) + "ms"; io.observe(el); });
   } else $$(".rv").forEach(function (el) { el.classList.add("in"); });
   /* card glow follows the mouse */
@@ -108,4 +109,35 @@
       if (ml) { ml.href = "mailto:" + window.PC_EMAIL + "?subject=" + encodeURIComponent((isOrder ? "Order: " : "Quote request: ") + name) + "&body=" + encodeURIComponent(msg); ml.hidden = false; }
     });
   });
+  /* light green glow that follows the cursor (like amazioo.com) */
+  if (!reduce) {
+    var fx = document.createElement("canvas"), DPR = Math.min(2, window.devicePixelRatio || 1);
+    fx.className = "bgfx"; fx.setAttribute("aria-hidden", "true"); document.body.appendChild(fx);
+    var fc = fx.getContext("2d"), FW, FH, bubbles = [], px = null, py = null, running = false, prev = 0;
+    var fit = function () { FW = innerWidth; FH = innerHeight; fx.width = FW * DPR; fx.height = FH * DPR; fc.setTransform(DPR, 0, 0, DPR, 0, 0); };
+    fit(); addEventListener("resize", fit);
+    var spawn = function (cx, cy, force) {
+      if (force || px === null || Math.hypot(cx - px, cy - py) > 40) {
+        px = cx; py = cy;
+        bubbles.push({ x: cx + (Math.random() - .5) * 26, y: cy + 30 + Math.random() * 20, r: 26 + Math.random() * 20, R: 100 + Math.random() * 80, life: 0, max: 1400 + Math.random() * 600, drift: (Math.random() - .5) * 20 });
+        if (bubbles.length > 40) bubbles.shift();
+        if (!running) { running = true; requestAnimationFrame(tick); }
+      }
+    };
+    var tick = function (ts) {
+      var dt = prev ? Math.min(50, ts - prev) : 16; prev = ts;
+      fc.clearRect(0, 0, FW, FH);
+      bubbles = bubbles.filter(function (b) { return (b.life += dt) < b.max; });
+      bubbles.forEach(function (b) {
+        var k = b.life / b.max, ease = 1 - Math.pow(1 - k, 3), r = b.r + (b.R - b.r) * ease, y = b.y - 60 * ease, x = b.x + b.drift * ease;
+        var a = Math.sin(Math.PI * Math.min(1, k * 1.15)) * 0.3, g = fc.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, "rgba(132,223,92," + a + ")"); g.addColorStop(.55, "rgba(132,223,92," + (a * .45) + ")"); g.addColorStop(1, "rgba(132,223,92,0)");
+        fc.fillStyle = g; fc.beginPath(); fc.arc(x, y, r, 0, 7); fc.fill();
+      });
+      if (bubbles.length) requestAnimationFrame(tick); else { running = false; prev = 0; }
+    };
+    document.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") spawn(e.clientX, e.clientY); }, { passive: true });
+    document.addEventListener("touchstart", function (e) { var t = e.touches[0]; if (t) { spawn(t.clientX, t.clientY, true); spawn(t.clientX + 20, t.clientY - 10, true); } }, { passive: true });
+    document.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (t) spawn(t.clientX, t.clientY); }, { passive: true });
+  }
 })();
