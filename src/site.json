@@ -1,8 +1,8 @@
 {
  "name": "Prep Centers UK",
  "short": "prepcenters",
- "base": "https://astute-darkblue-wasp-20.hostingersite.com",
- "noindex": true,
+ "base": "https://prepcenters.co.uk",
+ "noindex": false,
  "email": "info@prepcenters.co.uk",
  "phone": "+1 307-207-6782",
  "phone_tel": "+13072076782",
