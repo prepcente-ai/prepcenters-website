@@ -31,22 +31,43 @@
     boxes.forEach(function (bx) { var r = bx.getBoundingClientRect(); bx.classList.toggle("lbl", r.left + r.width / 2 > mid); });
     requestAnimationFrame(loop);
   })();
-  /* 3D cube: spins by itself, and can be turned by hand (mouse or touch) */
+  /* 3D cube: spins by itself; drag it in any direction and it keeps turning that way */
   var scene = $(".scene"), cube = $(".cube");
-  if (scene && cube) {
+  if (scene && cube && window.DOMMatrix) {
     cube.classList.add("js");
-    var ry = 0, rx = -22, vy = reduce ? 0 : 0.25, drag = false, lx = 0, ly = 0, idle = 0;
-    var draw = function () { cube.style.transform = "rotateX(" + rx + "deg) rotateY(" + ry + "deg)"; };
-    (function tick() { if (!drag) { ry += vy; if (idle > 0) idle--; else vy += (0.25 - vy) * 0.02; draw(); } requestAnimationFrame(tick); })();
-    scene.addEventListener("pointerdown", function (e) { drag = true; lx = e.clientX; ly = e.clientY; scene.classList.add("dragging"); try { scene.setPointerCapture(e.pointerId); } catch (x) {} });
+    var M = new DOMMatrix().rotate(-22, 0, 0), drag = false, lx = 0, ly = 0, ax = 0, ay = 1, speed = reduce ? 0 : 0.3, last = 0;
+    var spin = function (x, y, deg) { M = new DOMMatrix().rotateAxisAngle(x, y, 0, deg).multiply(M); cube.style.transform = M.toString(); };
+    (function tick() {
+      if (!drag) {
+        if (speed > 0.3) speed *= 0.97; else { speed += (0.3 - speed) * 0.02; ax += (0 - ax) * 0.01; ay += (1 - ay) * 0.01; }
+        if (speed > 0.001) spin(ax, ay, speed);
+      }
+      requestAnimationFrame(tick);
+    })();
+    scene.addEventListener("pointerdown", function (e) { drag = true; lx = e.clientX; ly = e.clientY; last = performance.now(); scene.classList.add("dragging"); try { scene.setPointerCapture(e.pointerId); } catch (x) {} });
     scene.addEventListener("pointermove", function (e) {
       if (!drag) return;
-      var dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
-      ry += dx * 0.5; rx = Math.max(-80, Math.min(80, rx - dy * 0.4)); vy = dx * 0.2; draw();
+      var dx = e.clientX - lx, dy = e.clientY - ly, d = Math.sqrt(dx * dx + dy * dy); lx = e.clientX; ly = e.clientY;
+      if (d < 0.5) return;
+      var now = performance.now(), dt = Math.max(8, now - last); last = now;
+      ax = -dy / d; ay = dx / d;                 /* turn around the axis at right angles to the drag */
+      spin(ax, ay, d * 0.6);
+      speed = Math.min(12, d * 0.6 * 16 / dt);   /* flick speed carries on after release */
     });
-    var end = function () { if (!drag) return; drag = false; idle = 60; scene.classList.remove("dragging"); };
-    scene.addEventListener("pointerup", end); scene.addEventListener("pointercancel", end); scene.addEventListener("pointerleave", end);
+    var end = function () { if (!drag) return; drag = false; scene.classList.remove("dragging"); if (performance.now() - last > 120) speed = 0.3; };
+    scene.addEventListener("pointerup", end); scene.addEventListener("pointercancel", end);
   }
+  /* reviews slider: auto-plays, arrows and dots */
+  $$(".rs").forEach(function (rs) {
+    var tr = $(".rs__track", rs), dots = $$(".rs__dot", rs), slides = $$(".rev", tr), i = 0, timer;
+    function go(n) { i = (n + slides.length) % slides.length; tr.scrollTo({ left: slides[i].offsetLeft - tr.offsetLeft, behavior: "smooth" }); dots.forEach(function (d, k) { d.classList.toggle("on", k === i); }); }
+    function auto() { clearInterval(timer); if (!reduce) timer = setInterval(function () { go(i + 1); }, 4500); }
+    $$(".rs__btn", rs).forEach(function (b) { b.addEventListener("click", function () { go(i + (+b.dataset.dir)); auto(); }); });
+    dots.forEach(function (d, k) { d.addEventListener("click", function () { go(k); auto(); }); });
+    tr.addEventListener("scroll", function () { var best = 0, bd = 1e9; slides.forEach(function (s, k) { var dd = Math.abs(s.offsetLeft - tr.offsetLeft - tr.scrollLeft); if (dd < bd) { bd = dd; best = k; } }); i = best; dots.forEach(function (d, k) { d.classList.toggle("on", k === i); }); }, { passive: true });
+    rs.addEventListener("pointerenter", function () { clearInterval(timer); }); rs.addEventListener("pointerleave", auto);
+    if (dots[0]) dots[0].classList.add("on"); auto();
+  });
   /* journey: box travels through stations as you scroll */
   var J = $(".journey"), steps = $$(".jstep"), stops = $$(".jstop"), fill = $(".jpath__fill"), jbox = $(".jbox"), jst = $("#jstate");
   var labels = ["Waiting at supplier", "Received and counted", "Checked: no damage", "FNSKU labelled", "Packed in cartons", "On its way to Amazon"];

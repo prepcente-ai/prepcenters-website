@@ -17,7 +17,7 @@ URLS = []
 ADDR = "<br>".join(e(a) for a in S["address"])
 US_ADDR = "<br>".join(e(a) for a in S["us_address"])
 
-ORG = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": S["name"], "url": BASE + "/", "logo": BASE + "/assets/logo.png", "email": S["email"], "telephone": S["phone"],
+ORG = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": S["name"], "url": BASE + "/", "logo": BASE + "/assets/logo-icon.svg", "email": S["email"], "telephone": S["phone"],
        "address": [{"@type": "PostalAddress", "streetAddress": S["address"][0], "addressLocality": "London", "postalCode": "E17 6HN", "addressCountry": "GB"},
                    {"@type": "PostalAddress", "streetAddress": S["us_address"][0], "addressLocality": "Overland Park", "addressRegion": "KS", "postalCode": "66221", "addressCountry": "US"}],
        "description": "Amazon FBA prep centre, storage and 3PL fulfilment in the UK and USA for Amazon and ecommerce sellers.",
@@ -120,7 +120,7 @@ def founder_html():
     return f'''<section class="section founder"><div class="wrap"><div class="founder__card rv">
 <figure class="founder__img"><img src="/assets/umar-farooq-2-800.webp" srcset="/assets/umar-farooq-2-480.webp 480w, /assets/umar-farooq-2-800.webp 800w" sizes="(max-width:800px) 80vw, 360px" alt="Umar Farooq, owner of Prep Centers" width="800" height="1000" loading="lazy"><figcaption><b>Umar Farooq</b><span>Owner and CEO</span></figcaption></figure>
 <div class="founder__body"><span class="tag">Meet the owner</span><h2>A real owner behind <span class="hl">every shipment.</span></h2>
-<p>Prep Centers is owned and run by Umar Farooq, who also founded our sister company Amazioo. He has worked with Amazon and ecommerce sellers for more than six years, and set up Prep Centers so sellers have a prep and fulfilment partner they can actually reach.</p>
+<p>Prep Centers is owned and run by Umar Farooq, who also founded our sister company Amazioo Limited (amazioo.com). He has worked with Amazon and ecommerce sellers for more than six years, and set up Prep Centers so sellers have a prep and fulfilment partner they can actually reach.</p>
 <p>When you work with us, you deal with a small team that knows your account, and the owner is never more than a message away.</p>
 <div class="hero__ctas"><a class="btn btn--lime" href="/contact/#quote">Talk to us <span class="arr">→</span></a><a class="btn btn--ghost" href="https://www.linkedin.com/in/umar-farooq-685153454/" target="_blank" rel="noopener">Umar on LinkedIn</a></div></div>
 </div></div></section>'''
@@ -133,7 +133,18 @@ def journey_html():
 <div class="jstatus"><span>Status</span><b id="jstate">Waiting at supplier</b></div></div><div class="jsteps">{steps}</div></div></div></section>'''
 
 def reviews_html():
-    return '<div class="revs">' + "".join(f'<figure class="rev rv" data-d="{i * 90}" style="margin:0"><div class="rev__stars" aria-label="5 stars">★★★★★</div><p>{e(t)}</p><figcaption class="rev__who"><span class="rev__av">{e(n[0])}</span><span><b>{e(n)}</b><small>{e(r)}</small></span></figcaption></figure>' for i, (n, r, t) in enumerate(REVIEWS)) + "</div>"
+    slides = "".join(f'<figure class="rev" style="margin:0"><div class="rev__stars" aria-label="5 stars">★★★★★</div><p>{e(t)}</p><figcaption class="rev__who"><span class="rev__av">{e(n[0])}</span><span><b>{e(n)}</b><small>{e(r)}</small></span></figcaption></figure>' for n, r, t in REVIEWS)
+    dots = "".join(f'<button class="rs__dot" aria-label="Review {i+1}"></button>' for i in range(len(REVIEWS)))
+    return f'''<div class="rs rv" aria-roledescription="carousel"><div class="rs__track">{slides}</div>
+<div class="rs__nav"><button class="rs__btn" data-dir="-1" aria-label="Previous review">←</button><div class="rs__dots">{dots}</div><button class="rs__btn" data-dir="1" aria-label="Next review">→</button></div></div>'''
+
+STORY = [("6+ years ago", "It started with Amazon sellers", "Umar Farooq began helping Amazon and online sellers with their accounts, sourcing and setup, and founded Amazioo Limited."),
+         ("3 years ago", "Prep Centers opens in London", "Sellers kept asking for a prep partner they could trust, so we started our own FBA prep service in London. We've been prepping, labelling and shipping stock to Amazon ever since."),
+         ("Since then", "More services, more sellers", "We added storage, 3PL fulfilment, FBM and 2-step dropshipping, and worked with wholesale and private label sellers from the UK and abroad."),
+         ("Today", "UK and USA", "Prep, storage and fulfilment from London and Overland Park, Kansas, with the same small team you can reach on WhatsApp.")]
+def story_html():
+    items = "".join(f'<li class="story__item rv" data-d="{i * 90}"><span class="story__when">{e(w)}</span><h3>{e(h)}</h3><p>{e(t)}</p></li>' for i, (w, h, t) in enumerate(STORY))
+    return f'''<section class="section dark story"><div class="wrap"><div class="shead"><span class="tag">Our story</span><h2>Three years of prepping stock for <span class="hl">Amazon sellers.</span></h2><p>Prep Centers grew out of years of helping sellers. Here's how we got here.</p></div><ol class="story__list">{items}</ol></div></section>'''
 
 def locations_html():
     return f'''<section class="section"><div class="wrap"><div class="shead"><span class="tag">Our locations</span><h2>Two warehouses. <span style="color:var(--lime-d)">UK and USA.</span></h2><p>Send stock to London for Amazon UK and Europe-facing sales, or to Kansas for Amazon US. One team, one way of working.</p></div>
@@ -151,7 +162,7 @@ home = f'''
     <div class="hero__trust"><span><i></i>London and Kansas warehouses</span><span><i></i>Wholesale and private label</span><span><i></i>Replies on WhatsApp</span></div>
   </div>
   <div class="scene" aria-hidden="true"><div class="orbit"></div><div class="orbit orbit--2"></div>
-    <div class="cube"><div class="cube__f f1"><img src="/assets/logo.webp" alt=""></div><div class="cube__f f2"><span><b>FBA</b>PREP</span></div><div class="cube__f f3"><span><b>3PL</b>FULFIL</span></div><div class="cube__f f4"><span><b>SKU</b>LABELS</span></div><div class="cube__f f5"></div><div class="cube__f f6"></div></div>
+    <div class="cube"><div class="cube__f f1"><img src="/assets/logo-icon.svg" alt=""></div><div class="cube__f f2"><span><b>FBA</b>PREP</span></div><div class="cube__f f3"><span><b>3PL</b>FULFIL</span></div><div class="cube__f f4"><span><b>SKU</b>LABELS</span></div><div class="cube__f f5"></div><div class="cube__f f6"></div></div>
     <span class="scene__hint">Drag to turn the box</span><span class="float float--1"><i></i>Received · 48 cartons</span><span class="float float--2"><i></i>FNSKU labelled</span><span class="float float--3"><i></i>Shipped to Amazon</span>
   </div>
 </div>
@@ -169,6 +180,7 @@ home = f'''
 <section class="section"><div class="wrap"><div class="shead shead--c"><span class="tag">Why sellers switch</span><h2>Doing it yourself vs. Prep Centers</h2></div>
 <div class="cmp"><div class="cmp__col cmp__col--diy rv"><h3>Doing it yourself</h3><ul>{"".join(f"<li>{e(x)}</li>" for x in DIY)}</ul></div><div class="cmp__col cmp__col--us rv" data-d="120"><h3>With Prep Centers</h3><ul>{"".join(f"<li>{e(x)}</li>" for x in US)}</ul></div></div></div></section>
 <section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">Reviews</span><h2>What sellers say about us.</h2></div>{reviews_html()}</div></section>
+{story_html()}
 {founder_html()}
 <section class="section" style="padding-top:0"><div class="wrap"><div class="shead shead--c"><span class="tag">FAQ</span><h2>Common questions</h2></div>{faq_html(GEN_FAQ)}</div></section>
 {order_section()}
@@ -233,12 +245,13 @@ about = f'''
 <section class="section"><div class="wrap two">
   <div class="prose rv"><h2 style="margin-top:0">What we do</h2>
   <p>We run Amazon FBA prep and 3PL fulfilment from London in the United Kingdom and Overland Park, Kansas in the United States. Sellers send us their stock, and we receive it, check it, label it, pack it and ship it to Amazon fulfilment centres or straight to their customers.</p>
-  <p>Our team brings a combined 20 years of ecommerce experience. We work with wholesale and private label sellers, from people sending their first shipment to brands shipping every week. Every client gets a clear per-unit price and a team they can reach on WhatsApp.</p>
+  <p>We've been providing FBA prep services for the last three years, and our team brings a combined 20 years of ecommerce experience. We work with wholesale and private label sellers, from people sending their first shipment to brands shipping every week. Every client gets a clear per-unit price and a team they can reach on WhatsApp.</p>
   <h2>Part of the Amazioo group</h2>
-  <p>Prep Centers is the sister company of <a href="https://amazioo.com/">Amazioo</a>, which helps sellers with Amazon account management, brand approvals, US LLC and UK LTD formation, trademarks and tax. Together, you can set up, stock and grow your store with one group.</p></div>
+  <p>Prep Centers is the sister company of <a href="https://amazioo.com/">Amazioo Limited (amazioo.com)</a>, which helps sellers with Amazon account management, brand approvals, US LLC and UK LTD formation, trademarks and tax. Together, you can set up, stock and grow your store with one group.</p></div>
   <div class="card rv" data-d="120"><h3>Talk to us</h3><div class="info"><div><b>Email</b><a href="mailto:{e(S["email"])}">{e(S["email"])}</a></div><div><b>Phone</b><a href="tel:{e(S["phone_tel"])}">{e(S["phone"])}</a></div><div><b>WhatsApp</b><a href="https://wa.me/{WA}" target="_blank" rel="noopener">Message us</a></div><div><b>UK</b><span>{ADDR}</span></div><div><b>USA</b><span>{US_ADDR}</span></div></div>
   <a class="btn btn--lime btn--block" href="/contact/#quote">Get a free quote</a></div>
 </div></section>
+{story_html()}
 {founder_html()}
 {journey_html()}
 {locations_html()}
