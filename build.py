@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build the Prep Centers UK static site. Run: python3 build.py
-Pages are written as folders with index.html so URLs match the old WordPress site (/about/, /contact/, /<service-slug>/)."""
+"""Build the Prep Centers static site. Run: python3 build.py
+Pages are folders with index.html so URLs match the old WordPress site (/about/, /contact/, /<service-slug>/)."""
 import json, html, datetime, shutil
 from pathlib import Path
 
@@ -9,16 +9,18 @@ SRC = ROOT / "src"
 S = json.loads((SRC / "site.json").read_text())
 SVCS = json.loads((SRC / "services.json").read_text())
 BASE = S["base"].rstrip("/")
-VER = datetime.date.today().strftime("%Y%m%d")
+VER = datetime.datetime.now().strftime("%Y%m%d%H%M")
 e = lambda x: html.escape(str(x), quote=True)
 P = {n: (SRC / "partials" / f"{n}.html").read_text() for n in ("head", "header", "footer")}
-LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#101814"/><path d="M14 24l18-9 18 9v18l-18 9-18-9z" fill="none" stroke="#ff6a1a" stroke-width="4" stroke-linejoin="round"/><path d="M14 24l18 9 18-9M32 33v18" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>'
 WA = S["whatsapp"]
 URLS = []
+ADDR = "<br>".join(e(a) for a in S["address"])
+US_ADDR = "<br>".join(e(a) for a in S["us_address"])
 
-ORG = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": S["name"], "url": BASE + "/", "email": S["email"], "telephone": S["phone"],
-       "address": {"@type": "PostalAddress", "streetAddress": S["address"][0], "addressLocality": "London", "postalCode": "E17 6HN", "addressCountry": "GB"},
-       "description": "Amazon FBA prep centre and 3PL fulfilment in London for UK and international ecommerce sellers.",
+ORG = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": S["name"], "url": BASE + "/", "logo": BASE + "/assets/logo.png", "email": S["email"], "telephone": S["phone"],
+       "address": [{"@type": "PostalAddress", "streetAddress": S["address"][0], "addressLocality": "London", "postalCode": "E17 6HN", "addressCountry": "GB"},
+                   {"@type": "PostalAddress", "streetAddress": S["us_address"][0], "addressLocality": "Overland Park", "addressRegion": "KS", "postalCode": "66221", "addressCountry": "US"}],
+       "description": "Amazon FBA prep centre, storage and 3PL fulfilment in the UK and USA for Amazon and ecommerce sellers.",
        "parentOrganization": {"@type": "Organization", "name": "Amazioo Limited", "url": "https://amazioo.com/"}}
 
 nav_services = "".join(f'<a href="/{s["slug"]}/"><span class="code">{e(s["code"])}</span>{e(s["title"])}</a>' for s in SVCS)
@@ -29,8 +31,8 @@ def render(path, title, desc, body, cls="", schema=None):
     robots = "noindex, nofollow" if S.get("noindex") else "index, follow, max-image-preview:large"
     out = P["head"] + P["header"] + body + P["footer"]
     rep = {"TITLE": e(title), "DESC": e(desc), "ROBOTS": robots, "CANON": canon, "VER": VER, "BODY": cls, "ORG": json.dumps(ORG),
-           "LOGO": LOGO, "NAV_SERVICES": nav_services, "FOOT_SERVICES": foot_services, "EMAIL": S["email"], "PHONE": S["phone"],
-           "PHONE_TEL": S["phone_tel"], "WA": WA, "ADDRESS": "<br>".join(e(a) for a in S["address"]), "YEAR": str(datetime.date.today().year)}
+           "NAV_SERVICES": nav_services, "FOOT_SERVICES": foot_services, "EMAIL": S["email"], "PHONE": S["phone"], "PHONE_TEL": S["phone_tel"], "WA": WA,
+           "ADDRESS": ADDR, "US_ADDRESS": US_ADDR, "YEAR": str(datetime.date.today().year)}
     for k, v in rep.items(): out = out.replace("{{" + k + "}}", v)
     if schema: out = out.replace("</body>", "".join(f'<script type="application/ld+json">{json.dumps(x)}</script>' for x in schema) + "</body>")
     f = ROOT / ("404.html" if path == "/404.html" else (path.strip("/") + "/index.html" if path != "/" else "index.html"))
@@ -38,25 +40,40 @@ def render(path, title, desc, body, cls="", schema=None):
     f.write_text(out)
     if path != "/404.html": URLS.append(canon)
 
+def words(t):  # animated hero heading; <em> parts become lime
+    out, i = [], 0
+    for w in t.split(" "):
+        cls = ""
+        if w.startswith("*"): w, cls = w.strip("*"), " hl"
+        out.append(f'<span class="word{cls}" style="animation-delay:{120 + i * 70}ms">{e(w)}</span>'); i += 1
+    return " ".join(out)
+
 def svc_cards(skip=None):
-    return "".join(f'''<a class="scard rv" href="/{s["slug"]}/"><div class="scard__top"><span class="code">{e(s["code"])}</span><span class="scard__n">0{i+1}</span></div>
-<h3>{e(s["title"])}</h3><p>{e(s["desc"])}</p><span class="scard__go">Learn more →</span></a>''' for i, s in enumerate(SVCS) if s["slug"] != skip)
+    return "".join(f'''<a class="scard rv" data-d="{(i % 3) * 90}" href="/{s["slug"]}/"><div class="scard__top"><span class="code">{e(s["code"])}</span><span class="scard__n">0{i+1}</span></div>
+<h3>{e(s["title"])}</h3><p>{e(s["desc"])}</p><span class="scard__go">Explore service</span></a>''' for i, s in enumerate(SVCS) if s["slug"] != skip)
 
 SERVICE_OPTS = ["FBA Prep", "FNSKU Labelling", "Pack & Ship", "Storage", "3PL Fulfilment", "FBM orders", "2-Step Dropshipping", "Returns"]
-def quote_section(title="Get a free quote", sub="Tell us what you sell and how much. We reply with a clear per-unit price, usually within one working day."):
+def order_section(title="Get a quote or book an order", sub="Ask for a price, or tell us about stock that's already on its way. We reply on WhatsApp or by email, usually within one working day.", default="quote", sid="quote"):
     opts = "".join(f'<label><input type="checkbox" name="services" value="{e(o)}">{e(o)}</label>' for o in SERVICE_OPTS)
-    return f'''<section class="section" id="quote"><div class="wrap"><div class="quote rv">
-<div class="quote__intro"><span class="tag tag--dark">Quote</span><h2>{e(title)}</h2><p>{e(sub)}</p>
-<div class="quote__contact"><a href="https://wa.me/{WA}" target="_blank" rel="noopener"><span>WhatsApp</span>Message us</a><a href="mailto:{e(S["email"])}"><span>Email</span>{e(S["email"])}</a><a href="tel:{e(S["phone_tel"])}"><span>Phone</span>{e(S["phone"])}</a></div></div>
+    q, o = ("checked", "") if default == "quote" else ("", "checked")
+    return f'''<section class="section" id="{sid}"><div class="wrap"><div class="order rv">
+<div class="order__intro"><span class="tag">Quote and orders</span><h2>{e(title)}</h2><p>{e(sub)}</p>
+<ul class="order__list"><li>Clear per-unit price, no hidden extras</li><li>UK (London) and USA (Kansas) warehouses</li><li>Wholesale and private label welcome</li><li>Real people on WhatsApp</li></ul>
+<div class="order__contact"><a href="https://wa.me/{WA}" target="_blank" rel="noopener"><span>WhatsApp</span>Message us</a><a href="mailto:{e(S["email"])}"><span>Email</span>{e(S["email"])}</a><a href="tel:{e(S["phone_tel"])}"><span>Phone</span>{e(S["phone"])}</a></div></div>
 <form class="qf" novalidate>
-<div class="qf__row"><label>Your name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email"></label></div>
-<div class="qf__row"><label>Phone or WhatsApp<input name="phone" type="tel" autocomplete="tel"></label>
-<label>Business model<select name="model"><option value="">Choose one</option><option>Wholesale</option><option>Private label</option><option>Both</option><option>Other</option></select></label></div>
-<label>Monthly units<select name="volume"><option value="">Choose a range</option><option>Just starting</option><option>Up to 500</option><option>500 to 1,000</option><option>1,000 to 2,500</option><option>Over 2,500</option></select></label>
+<div class="qf__tabs" role="radiogroup" aria-label="Request type"><label><input type="radio" name="kind" value="quote" {q}>Get a quote</label><label><input type="radio" name="kind" value="order" {o}>Book an order</label></div>
+<div class="qf__row"><label class="f">Your name<input name="name" autocomplete="name" required></label><label class="f">Email<input name="email" type="email" autocomplete="email"></label></div>
+<div class="qf__row"><label class="f">Phone or WhatsApp<input name="phone" type="tel" autocomplete="tel"></label>
+<label class="f">Warehouse<select name="location"><option>UK (London)</option><option>USA (Kansas)</option><option>Not sure yet</option></select></label></div>
+<div class="qf__row"><label class="f">Business model<select name="model"><option value="">Choose one</option><option>Wholesale</option><option>Private label</option><option>Both</option><option>Other</option></select></label>
+<label class="f">Monthly units<select name="volume"><option value="">Choose a range</option><option>Just starting</option><option>Up to 500</option><option>500 to 1,000</option><option>1,000 to 2,500</option><option>Over 2,500</option></select></label></div>
+<div class="qf__row qf__only-order"><label class="f">Number of SKUs<input name="skus" inputmode="numeric" placeholder="e.g. 4"></label><label class="f">Total units<input name="units" inputmode="numeric" placeholder="e.g. 600"></label></div>
+<div class="qf__row qf__only-order"><label class="f">Cartons or pallets<input name="cartons" placeholder="e.g. 12 cartons"></label><label class="f">Expected arrival<input name="eta" type="date"></label></div>
+<label class="f qf__only-order">Shipping from<input name="from" placeholder="Supplier, forwarder or country"></label>
 <fieldset><legend>Services you need</legend><div class="qf__opts">{opts}</div></fieldset>
-<label>Anything else?<textarea name="message" rows="3" placeholder="Products, where they ship from, any special prep"></textarea></label>
+<label class="f">Anything else?<textarea name="message" rows="3" placeholder="Products, special prep, Amazon shipment ID"></textarea></label>
 <p class="qf__err" role="alert"></p>
-<button class="btn btn--accent btn--block" type="submit">Send my quote request on WhatsApp</button>
+<button class="btn btn--lime btn--block" type="submit">Send on WhatsApp</button>
 <p class="qf__note">Your details open in WhatsApp so you can check them before sending. <a class="qf__mail" hidden href="#">Prefer email? Send it by email instead.</a></p>
 </form></div></div></section>'''
 
@@ -64,153 +81,188 @@ def faq_html(faqs):
     return '<div class="faq">' + "".join(f'<details class="rv"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faqs) + "</div>"
 def faq_schema(faqs):
     return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
-
-STEPS_HOME = [("Request a quote", "Tell us your products, monthly volume and the services you need. We reply with a clear per-unit price."),
-              ("Ship to our warehouse", "Your supplier or freight forwarder delivers to our London warehouse. We confirm what arrived."),
-              ("We prep your stock", "Quality checks, FNSKU labels, polybags and bundles, done to Amazon's rules."),
-              ("Off to Amazon or your customers", "Tracked shipments to Amazon fulfilment centres, or orders picked and packed for your customers.")]
 def steps_html(steps):
-    return '<div class="steps">' + "".join(f'<div class="step rv"><div class="step__n">{i+1}</div><h3>{e(a)}</h3><p style="margin-top:8px">{e(b)}</p></div>' for i, (a, b) in enumerate(steps)) + "</div>"
+    return '<div class="steps">' + "".join(f'<div class="step rv" data-d="{i * 90}"><div class="step__n">{i+1}</div><h3>{e(a)}</h3>{f"<p style=margin-top:8px;color:var(--ink-3)>{e(b)}</p>" if b else ""}</div>' for i, (a, b) in enumerate(steps)) + "</div>"
 
-IC = {"pin": '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-      "tag": '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>', "eye": '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-      "box": '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>', "chat": '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
-      "link": '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'}
-def ic(n): return f'<span class="why__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{IC[n]}</svg></span>'
-WHY = [("pin", "London warehouse", "A short trip from UK suppliers and ports, and close to Amazon's UK fulfilment network."),
-       ("tag", "Clear per-unit pricing", "You get a written quote based on your products and volume. No surprise charges."),
-       ("eye", "Checked before it ships", "We count and inspect deliveries and tell you about missing or damaged items before prep."),
-       ("box", "Wholesale and private label", "Mixed wholesale deliveries or single-brand stock, FBA or your own channels."),
-       ("chat", "Real people on WhatsApp", "Ask about a shipment and get a straight answer from the team handling it."),
-       ("link", "Part of the Amazioo group", "Need a UK LTD, US LLC, brand approval or account help too? Our sister company Amazioo does that.")]
-GEN_FAQ = [("Where is your warehouse?", "We're in London (E17). Your supplier or freight forwarder delivers straight to us, and we send stock on to Amazon UK fulfilment centres or to your customers."),
-           ("How much do you charge?", "We price per unit, based on the product, the prep it needs and your monthly volume. Send us your details and we'll give you a written quote."),
+IC = {"box": '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>', "shirt": '<path d="M8 3l-5 3 2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/>',
+      "glass": '<path d="M7 3h10l-1 9a4 4 0 0 1-8 0z"/><path d="M12 16v5M8 21h8"/>', "stack": '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+      "big": '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M9 6V3h6v3"/>', "bag": '<path d="M5 8h14l-1 13H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+      "return": '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', "cart": '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/>'}
+def ic(n): return f'<span class="pitem__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{IC[n]}</svg></span>'
+
+PREP = [("box", "Standard units", "Everyday products that need an FNSKU label and a quick check."), ("shirt", "Clothing and textiles", "Folded, bagged with suffocation warnings and labelled."),
+        ("glass", "Fragile items", "Bubble wrap and careful packing so they survive Amazon's network."), ("stack", "Bundles and multi-packs", "Sets bagged or wrapped together, with 'sold as set' labels."),
+        ("big", "Large and bulky items", "Cartons and pallets checked, labelled and booked in correctly."), ("bag", "Wholesale mixed loads", "Mixed brands and SKUs sorted, counted and matched to your shipment."),
+        ("return", "Returns", "Returned stock checked, then restocked or set aside as you decide."), ("cart", "Website and marketplace orders", "Picked, packed and shipped to your own customers.")]
+REVIEWS = [("Vasili Tsiskarishvili", "FBA services", "Very responsive, professional and sent staff to FBA within 2 days which is quite fast! Highly recommend."),
+           ("Yen Chen", "2-step dropshipping", "Their price is good. Fast prep and well communication. Recommend everyone to use their service."),
+           ("Ethan Chan", "FBA services", "Great service and team! Really efficient and quick receiving, labelling and forwarding process.")]
+GEN_FAQ = [("Where are your warehouses?", "We have a prep centre in London (E17), United Kingdom, and a location in Overland Park, Kansas, United States. Tell us where your stock needs to go and we'll tell you which one fits."),
+           ("How much do you charge?", "We price per unit. The price depends on the product, the prep it needs and your monthly volume. Send us your details and we'll give you a written quote."),
            ("Do you have a minimum order?", "Tell us your volume, even if you're just starting, and we'll tell you honestly whether we're a good fit."),
-           ("Can you handle orders from my own website?", "Yes. Our 3PL fulfilment service picks, packs and ships website and marketplace orders from the same stock.")]
+           ("How do I book an order?", "Use the 'Book an order' form with your SKUs, units, cartons and arrival date. We confirm on WhatsApp or by email and send delivery instructions for your supplier."),
+           ("Can my supplier ship straight to you?", "Yes. Your supplier or freight forwarder delivers to our warehouse. We confirm what arrived and tell you about anything missing or damaged before we prep it."),
+           ("Do you work with wholesale and private label sellers?", "Yes, both. We handle mixed wholesale deliveries and single-brand private label stock."),
+           ("Can you handle orders from my own website?", "Yes. Our 3PL fulfilment service picks, packs and ships website and marketplace orders from the same stock."),
+           ("How do I know what happened to my stock?", "We send you updates on WhatsApp or email when stock arrives, when it's prepped and when it ships, with tracking details.")]
+JOURNEY = [("Stock arrives", "Your supplier or forwarder delivers to our UK or US warehouse. We book it in against your order."),
+           ("Counted and checked", "We count every carton and unit and check for damage, wrong items and short deliveries. You hear about problems before prep starts."),
+           ("Labelled to Amazon's rules", "FNSKU labels on every unit, old barcodes covered where needed, plus polybags, bubble wrap or bundles."),
+           ("Packed and labelled", "Cartons packed within Amazon's size and weight limits, with carton and shipment labels."),
+           ("Shipped with tracking", "We send your shipment to Amazon or your customers and share the tracking details with you.")]
+DIY = ["Labelling thousands of units at home", "Shipments delayed or refused for wrong labels", "Paying for Amazon's own prep and relabelling", "No one checks supplier deliveries", "Your time goes on boxes, not growth"]
+US = ["Trained team labels and packs your stock", "Prep done to Amazon's current rules", "Clear per-unit price agreed upfront", "Every delivery counted and checked", "You focus on sourcing and selling"]
+
+def journey_html():
+    stops = "".join(f'<span class="jstop" style="left:{12 + i * 19}%"><small>{e(t.split(" ")[0])}</small></span>' for i, (t, _) in enumerate(JOURNEY))
+    steps = "".join(f'<div class="jstep"><span class="jstep__n">STEP 0{i+1}</span><h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, (t, d) in enumerate(JOURNEY))
+    return f'''<section class="section journey"><div class="wrap"><div class="shead"><span class="tag">How it works</span><h2>Follow one box from supplier to Amazon.</h2><p>Scroll down and watch the box move through our warehouse.</p></div>
+<div class="journey__in"><div class="journey__sticky" aria-hidden="true"><div class="jtitle"><small>Live shipment</small><b>Carton #PC-0042</b></div><div class="jpath"><div class="jpath__fill"></div></div>{stops}<div class="jbox"></div>
+<div class="jstatus"><span>Status</span><b id="jstate">Waiting at supplier</b></div></div><div class="jsteps">{steps}</div></div></div></section>'''
+
+def reviews_html():
+    return '<div class="revs">' + "".join(f'<figure class="rev rv" data-d="{i * 90}" style="margin:0"><div class="rev__stars" aria-label="5 stars">★★★★★</div><p>{e(t)}</p><figcaption class="rev__who"><span class="rev__av">{e(n[0])}</span><span><b>{e(n)}</b><small>{e(r)}</small></span></figcaption></figure>' for i, (n, r, t) in enumerate(REVIEWS)) + "</div>"
+
+def locations_html():
+    return f'''<section class="section"><div class="wrap"><div class="shead"><span class="tag">Our locations</span><h2>Two warehouses. <span style="color:var(--lime-d)">UK and USA.</span></h2><p>Send stock to London for Amazon UK and Europe-facing sales, or to Kansas for Amazon US. One team, one way of working.</p></div>
+<div class="locs"><div class="loc loc--uk rv"><span class="loc__flag">UK</span><h3>London, United Kingdom</h3><p>{ADDR}</p><span class="loc__k">FBA prep · storage · 3PL</span></div>
+<div class="loc rv" data-d="120"><span class="loc__flag">USA</span><h3>Overland Park, Kansas</h3><p>{US_ADDR}</p><span class="loc__k">FBA prep · storage · fulfilment</span></div></div></div></section>'''
 
 # ---------- home ----------
 home = f'''
-<section class="hero"><div class="wrap hero__in">
+<section class="hero"><div class="grid-bg"></div><div class="wrap hero__in">
   <div>
-    <span class="tag rv">London FBA prep centre and 3PL</span>
-    <h1 class="rv">Your stock, prepped right and <em>on its way</em> to Amazon.</h1>
-    <p class="hero__sub rv">We receive your stock in London, check it, label it, pack it to Amazon's rules and ship it with tracking. We also pick and pack orders for your website and other marketplaces.</p>
-    <div class="hero__ctas rv"><a class="btn btn--accent" href="/contact/#quote">Get a free quote</a><a class="btn btn--ghost" href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp us</a></div>
-    <div class="hero__chips rv"><span class="chip">FBA prep</span><span class="chip">FNSKU labels</span><span class="chip">Pack and ship</span><span class="chip">Storage</span><span class="chip">3PL fulfilment</span></div>
+    <span class="tag">FBA prep centre · UK and USA</span>
+    <h1>{words("Your stock, *prepped* right and *shipped* on time.")}</h1>
+    <p class="hero__sub">Send your stock to our London or Kansas warehouse. We check it, label it, pack it to Amazon's rules and ship it with tracking. We also pick and pack orders for your website and other marketplaces.</p>
+    <div class="hero__ctas"><a class="btn btn--lime" href="/order/">Book an order <span class="arr">→</span></a><a class="btn btn--ghost" href="/contact/#quote">Get a free quote</a></div>
+    <div class="hero__trust"><span><i></i>London and Kansas warehouses</span><span><i></i>Wholesale and private label</span><span><i></i>Replies on WhatsApp</span></div>
   </div>
-  <div class="label rv" aria-label="Example shipment progress">
-    <div class="label__row"><div class="label__cell"><div class="label__k">From</div><div class="label__v">Your supplier</div></div><div class="label__cell"><div class="label__k">To</div><div class="label__v">Amazon UK FC</div></div></div>
-    <div class="barcode" aria-hidden="true"></div><div class="label__sku">X00-PREP-CENTERS</div>
-    <ul class="checks"><li><i></i>Received in London<small>Step 1</small></li><li><i></i>Counted and checked<small>Step 2</small></li><li><i></i>FNSKU labelled and bagged<small>Step 3</small></li><li><i></i>Shipped to Amazon, tracked<small>Step 4</small></li></ul>
+  <div class="scene" aria-hidden="true"><div class="orbit"></div><div class="orbit orbit--2"></div>
+    <div class="cube"><div class="cube__f f1"><img src="/assets/logo.webp" alt=""></div><div class="cube__f f2"><span><b>FBA</b>PREP</span></div><div class="cube__f f3"><span><b>3PL</b>FULFIL</span></div><div class="cube__f f4"><span><b>SKU</b>LABELS</span></div><div class="cube__f f5"></div><div class="cube__f f6"></div></div>
+    <span class="float float--1"><i></i>Received · 48 cartons</span><span class="float float--2"><i></i>FNSKU labelled</span><span class="float float--3"><i></i>Shipped to Amazon</span>
   </div>
-</div></section>
-<section class="strip"><div class="wrap strip__in"><span>We prep and ship for</span><span>Amazon FBA</span><span>Amazon FBM</span><span>Shopify</span><span>eBay</span><span>Etsy</span><span>TikTok Shop</span><span>B2B orders</span></div></section>
+</div>
+<div class="belt" aria-hidden="true"><div class="scanner"></div><div class="belt__box"></div><div class="belt__box belt__box--b"></div><div class="belt__box belt__box--c"></div><div class="belt__box belt__box--d"></div><div class="belt__track"></div><div class="belt__rollers"></div></div>
+</section>
+<div class="marq" aria-hidden="true"><div class="marq__track">{"".join(f"<span>{x}</span>" for x in ["Amazon FBA", "FNSKU labelling", "Amazon FBM", "Shopify", "eBay", "Etsy", "TikTok Shop", "B2B orders", "Storage", "Returns"] * 2)}</div></div>
 <section class="section"><div class="wrap">
   <div class="shead"><span class="tag">Services</span><h2>Everything between your supplier and your customer.</h2><p>Pick one service or combine them. Every quote is per unit, based on what your products actually need.</p></div>
-  <div class="sgrid">{svc_cards()}<a class="scard scard--cta rv" href="/contact/#quote"><div class="scard__top"><span class="code" style="background:var(--accent)">NEW</span></div><h3>Not sure what you need?</h3><p>Tell us what you sell and where it comes from. We'll suggest the simplest, cheapest setup.</p><span class="scard__go" style="color:#fff">Ask for advice →</span></a></div>
+  <div class="sgrid">{svc_cards()}<a class="scard scard--dark rv" data-d="180" href="/order/"><div class="scard__top"><span class="code" style="background:var(--lime);color:var(--night)">ORDER</span></div><h3>Stock already on its way?</h3><p>Book it in now with your SKUs, units and arrival date, and we'll send delivery instructions for your supplier.</p><span class="scard__go">Book an order</span></a></div>
 </div></section>
-<section class="section" style="padding-top:0"><div class="wrap">
-  <div class="shead"><span class="tag">How it works</span><h2>Four steps from supplier to Amazon.</h2></div>
-  {steps_html(STEPS_HOME)}
-</div></section>
-<section class="section why"><div class="wrap">
-  <div class="shead"><span class="tag">Why Prep Centers</span><h2>A prep partner you can actually reach.</h2></div>
-  <div class="why__grid">{"".join(f'<div class="why__item rv">{ic(i)}<b>{e(a)}</b><p>{e(b)}</p></div>' for i, a, b in WHY)}</div>
-</div></section>
-<section class="section"><div class="wrap"><div class="shead shead--c"><span class="tag">FAQ</span><h2>Common questions</h2></div>{faq_html(GEN_FAQ)}</div></section>
-{quote_section()}
+{journey_html()}
+{locations_html()}
+<section class="section dark"><div class="wrap"><div class="shead"><span class="tag">What we prep</span><h2>From single units to mixed pallets.</h2><p>If it's sold on Amazon or your own store, we can most likely prep it. Ask us about anything special.</p></div>
+<div class="pgrid">{"".join(f'<div class="pitem rv" data-d="{(i % 4) * 80}">{ic(a)}<b>{e(b)}</b><p>{e(c)}</p></div>' for i, (a, b, c) in enumerate(PREP))}</div></div></section>
+<section class="section"><div class="wrap"><div class="shead shead--c"><span class="tag">Why sellers switch</span><h2>Doing it yourself vs. Prep Centers</h2></div>
+<div class="cmp"><div class="cmp__col cmp__col--diy rv"><h3>Doing it yourself</h3><ul>{"".join(f"<li>{e(x)}</li>" for x in DIY)}</ul></div><div class="cmp__col cmp__col--us rv" data-d="120"><h3>With Prep Centers</h3><ul>{"".join(f"<li>{e(x)}</li>" for x in US)}</ul></div></div></div></section>
+<section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">Reviews</span><h2>What sellers say about us.</h2></div>{reviews_html()}</div></section>
+<section class="section" style="padding-top:0"><div class="wrap"><div class="shead shead--c"><span class="tag">FAQ</span><h2>Common questions</h2></div>{faq_html(GEN_FAQ)}</div></section>
+{order_section()}
 '''
-render("/", "Amazon FBA Prep Centre and 3PL in London | Prep Centers UK",
-       "London Amazon FBA prep centre and 3PL: receiving, quality checks, FNSKU labelling, pack and ship to Amazon, storage and ecommerce fulfilment.", home, "home",
+render("/", "Amazon FBA Prep Centre and 3PL in the UK and USA | Prep Centers",
+       "Amazon FBA prep centre and 3PL in London and Kansas: receiving, quality checks, FNSKU labelling, pack and ship to Amazon, storage and ecommerce fulfilment.", home, "home",
        [faq_schema(GEN_FAQ)])
 
 # ---------- services ----------
+EXTRA = {
+ "amazon-fba-prep-services-uk": (["New Amazon FBA sellers", "Wholesale sellers", "Private label brands", "Sellers sourcing from China", "Sellers based outside the UK"],
+   [("Missing or wrong labels", "Every unit is labelled and scan-checked before it leaves."), ("Units without polybags", "Loose or soft items are bagged with suffocation warnings."), ("Short or damaged deliveries", "We count and check on arrival and tell you straight away.")]),
+ "fnsku-labelling-service-uk": (["Wholesale sellers with mixed stock", "Private label brands", "Sellers commingling by mistake", "Sellers relabelling returns"],
+   [("Two barcodes showing", "Old barcodes are covered so only the FNSKU scans."), ("Label on the wrong product", "Each label is matched and scan-checked against the listing."), ("Labels that peel off", "We use labels that stay on through Amazon's network.")]),
+ "pack-and-ship-to-amazon-fba": (["Sellers shipping to Amazon every week", "Overseas sellers", "Sellers with transit-ready stock"],
+   [("Overweight cartons", "Cartons are weighed and kept within Amazon's limits."), ("Missing box contents", "Contents and weights are recorded for every carton."), ("Lost shipments", "Every shipment goes out tracked, and you get the tracking.")]),
+ "storage-warehousing-london": (["Sellers hitting Amazon storage limits", "Sellers buying in bulk", "Brands selling on several channels"],
+   [("Long-term storage fees", "Keep overflow stock with us and send Amazon what sells."), ("Stock-outs", "Replenish Amazon in smaller batches when you need to."), ("No idea what's in stock", "We keep a clear count and update you.")]),
+ "3pl-ecommerce-fulfilment-uk": (["Shopify and website sellers", "eBay, Etsy and TikTok Shop sellers", "Amazon FBM sellers", "Brands with B2B orders"],
+   [("Late dispatch", "Orders are picked, packed and shipped with tracking."), ("Wrong items sent", "Orders are checked before they're sealed."), ("Messy returns", "Returns are checked and restocked or set aside.")])}
 for s in SVCS:
+    who, mist = EXTRA.get(s["slug"], ([], []))
     body = f'''
 <section class="phero"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Services</span><span>/</span><span>{e(s["title"])}</span></nav>
   <span class="tag">{e(s["title"])}</span>
-  <h1>{e(s["h1"])}</h1><p class="phero__lead">{e(s["lead"])}</p>
-  <div class="hero__ctas"><a class="btn btn--accent" href="#quote">Get a quote</a><a class="btn btn--ghost" href="https://wa.me/{WA}?text={e("Hi Prep Centers, I'm interested in " + s["title"])}" target="_blank" rel="noopener">WhatsApp us</a></div>
-</div><span class="phero__code" aria-hidden="true">{e(s["code"])}</span></section>
+  <h1>{words(s["h1"])}</h1><p class="phero__lead">{e(s["lead"])}</p>
+  <div class="hero__ctas"><a class="btn btn--lime" href="#quote">Get a quote <span class="arr">→</span></a><a class="btn btn--ghost" href="/order/">Book an order</a></div>
+</div><span class="phero__glyph" aria-hidden="true">{e(s["code"])}</span></section>
 <section class="section"><div class="wrap"><div class="shead"><span class="tag">What's included</span><h2>What we do for you</h2></div>
-<ul class="inc">{"".join(f'<li class="rv">{e(x)}</li>' for x in s["includes"])}</ul></div></section>
-<section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">How it works</span><h2>Simple from start to finish</h2></div>
-{steps_html([(x, "") for x in s["steps"]]).replace('<p style="margin-top:8px"></p>', "")}</div></section>
+<ul class="inc">{"".join(f'<li class="rv" data-d="{(i % 3) * 80}">{e(x)}</li>' for i, x in enumerate(s["includes"]))}</ul></div></section>
+{f'<section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">Who it is for</span><h2>Built for sellers like you</h2></div><div class="who rv">{"".join(f"<span>{e(x)}</span>" for x in who)}</div></div></section>' if who else ""}
+<section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">How it works</span><h2>Simple from start to finish</h2></div>{steps_html([(x, "") for x in s["steps"]])}</div></section>
+{f'<section class="section dark"><div class="wrap"><div class="shead"><span class="tag">Problems we prevent</span><h2>The mistakes that cost sellers money.</h2></div><div class="mistakes">{"".join(f"<div class=\"mistake rv\"><b>{e(a)}</b><p>{e(b)}</p></div>" for a, b in mist)}</div></div></section>' if mist else ""}
+{locations_html()}
 <section class="section" style="padding-top:0"><div class="wrap"><div class="shead shead--c"><span class="tag">FAQ</span><h2>Questions about {e(s["title"])}</h2></div>{faq_html(s["faqs"])}</div></section>
-{quote_section("Get a quote for " + s["title"])}
+{order_section("Get a quote for " + s["title"])}
 <section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">More services</span><h2>Often combined with</h2></div><div class="sgrid">{svc_cards(s["slug"])}</div></div></section>
 '''
-    schema = [faq_schema(s["faqs"]), {"@context": "https://schema.org", "@type": "Service", "name": s["title"], "description": s["desc"], "areaServed": "GB",
+    schema = [faq_schema(s["faqs"]), {"@context": "https://schema.org", "@type": "Service", "name": s["title"], "description": s["desc"], "areaServed": ["GB", "US"],
               "provider": {"@type": "LocalBusiness", "name": S["name"], "url": BASE + "/"}},
               {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": s["title"], "item": f'{BASE}/{s["slug"]}/'}]}]
     render(f'/{s["slug"]}/', s["seo_title"], s["desc"], body, "svc", schema)
 
+# ---------- order ----------
+order = f'''
+<section class="phero"><div class="wrap"><nav class="crumbs"><a href="/">Home</a><span>/</span><span>Book an order</span></nav>
+<span class="tag">Book an order</span><h1>{words("Book your stock *in.*")}</h1>
+<p class="phero__lead">Tell us what's arriving, how much and when. We confirm the booking and send delivery instructions for your supplier or forwarder.</p></div><span class="phero__glyph" aria-hidden="true">PO</span></section>
+<section class="section" style="padding-bottom:0"><div class="wrap">{steps_html([("Fill in the order form", "SKUs, units, cartons, arrival date and the services you need."), ("We confirm", "You get a confirmation and our delivery instructions on WhatsApp or email."), ("Your stock arrives", "We count, check and prep it, and keep you updated."), ("Shipped", "Sent to Amazon or your customers, with tracking.")])}</div></section>
+{order_section("Book an order", "Choose 'Book an order', fill in the details and send. Need a price first? Switch to 'Get a quote'.", "order", "form")}
+'''
+render("/order/", "Book an Order | Prep Centers UK and USA", "Book stock into Prep Centers in London or Kansas for FBA prep, storage or fulfilment. Send your SKUs, units and arrival date.", order, "order")
+booking = order.replace('<span>Book an order</span></nav>', '<span>Booking</span></nav>')
+render("/booking/", "Booking | Prep Centers UK and USA", "Book a delivery into Prep Centers for FBA prep, storage or 3PL fulfilment.", booking, "order")
+
 # ---------- about ----------
 about = f'''
 <section class="phero"><div class="wrap"><nav class="crumbs"><a href="/">Home</a><span>/</span><span>About</span></nav>
-<span class="tag">About us</span><h1>A London prep centre built by ecommerce sellers.</h1>
-<p class="phero__lead">Prep Centers UK helps Amazon and online sellers get stock from suppliers to customers without the mistakes that cost money: wrong labels, rejected shipments and lost stock.</p></div></section>
+<span class="tag">About us</span><h1>{words("A prep centre built by *ecommerce* sellers.")}</h1>
+<p class="phero__lead">Prep Centers helps Amazon and online sellers get stock from suppliers to customers without the mistakes that cost money: wrong labels, refused shipments and lost stock.</p></div><span class="phero__glyph" aria-hidden="true">PC</span></section>
 <section class="section"><div class="wrap two">
-  <div class="prose"><h2 style="margin-top:0">What we do</h2>
-  <p>We run an Amazon FBA prep centre and 3PL warehouse in London. Sellers send us their stock, and we receive it, check it, label it, pack it and ship it to Amazon fulfilment centres or straight to their customers.</p>
-  <p>We work with wholesale and private label sellers, from people sending their first shipment to brands shipping every week. Every client gets a clear per-unit price and a team they can reach on WhatsApp.</p>
+  <div class="prose rv"><h2 style="margin-top:0">What we do</h2>
+  <p>We run Amazon FBA prep and 3PL fulfilment from London in the United Kingdom and Overland Park, Kansas in the United States. Sellers send us their stock, and we receive it, check it, label it, pack it and ship it to Amazon fulfilment centres or straight to their customers.</p>
+  <p>Our team brings a combined 20 years of ecommerce experience. We work with wholesale and private label sellers, from people sending their first shipment to brands shipping every week. Every client gets a clear per-unit price and a team they can reach on WhatsApp.</p>
   <h2>Part of the Amazioo group</h2>
-  <p>Prep Centers UK is the sister company of <a href="https://amazioo.com/" style="color:var(--accent-d);font-weight:600">Amazioo</a>, which helps sellers with Amazon account management, brand approvals, US LLC and UK LTD formation, trademarks and tax. Between the two, you can set up, stock and grow your store with one group.</p></div>
-  <div class="card rv"><h3>Talk to us</h3><div class="info"><div><b>Email</b><a href="mailto:{e(S["email"])}">{e(S["email"])}</a></div><div><b>Phone</b><a href="tel:{e(S["phone_tel"])}">{e(S["phone"])}</a></div><div><b>WhatsApp</b><a href="https://wa.me/{WA}" target="_blank" rel="noopener">Message us</a></div><div><b>Address</b><span>{"<br>".join(e(a) for a in S["address"])}</span></div></div>
-  <a class="btn btn--accent btn--block" href="/contact/#quote">Get a free quote</a></div>
+  <p>Prep Centers is the sister company of <a href="https://amazioo.com/">Amazioo</a>, which helps sellers with Amazon account management, brand approvals, US LLC and UK LTD formation, trademarks and tax. Together, you can set up, stock and grow your store with one group.</p></div>
+  <div class="card rv" data-d="120"><h3>Talk to us</h3><div class="info"><div><b>Email</b><a href="mailto:{e(S["email"])}">{e(S["email"])}</a></div><div><b>Phone</b><a href="tel:{e(S["phone_tel"])}">{e(S["phone"])}</a></div><div><b>WhatsApp</b><a href="https://wa.me/{WA}" target="_blank" rel="noopener">Message us</a></div><div><b>UK</b><span>{ADDR}</span></div><div><b>USA</b><span>{US_ADDR}</span></div></div>
+  <a class="btn btn--lime btn--block" href="/contact/#quote">Get a free quote</a></div>
 </div></section>
-<section class="section why"><div class="wrap"><div class="shead"><span class="tag">How we work</span><h2>What you can expect from us</h2></div>
-<div class="why__grid">{"".join(f'<div class="why__item rv">{ic(i)}<b>{e(a)}</b><p>{e(b)}</p></div>' for i, a, b in WHY)}</div></div></section>
+{journey_html()}
+{locations_html()}
+<section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">Reviews</span><h2>What sellers say about us.</h2></div>{reviews_html()}</div></section>
+{order_section()}
 '''
-render("/about/", "About Prep Centers UK | London FBA Prep and 3PL", "Prep Centers UK is a London FBA prep centre and 3PL for Amazon and ecommerce sellers, and the sister company of Amazioo.", about, "about")
+render("/about/", "About Prep Centers | FBA Prep and 3PL in the UK and USA", "Prep Centers runs FBA prep and 3PL fulfilment in London and Kansas for Amazon and ecommerce sellers, and is the sister company of Amazioo.", about, "about")
 
-# ---------- contact + booking ----------
+# ---------- contact ----------
 contact = f'''
 <section class="phero"><div class="wrap"><nav class="crumbs"><a href="/">Home</a><span>/</span><span>Contact</span></nav>
-<span class="tag">Contact</span><h1>Get a quote or ask a question.</h1>
-<p class="phero__lead">Send the form, message us on WhatsApp or email us. We usually reply within one working day.</p></div></section>
-<section class="section" style="padding-bottom:0"><div class="wrap two"><div class="card rv"><h3>Contact details</h3><div class="info"><div><b>Email</b><a href="mailto:{e(S["email"])}">{e(S["email"])}</a></div><div><b>Phone</b><a href="tel:{e(S["phone_tel"])}">{e(S["phone"])}</a></div><div><b>WhatsApp</b><a href="https://wa.me/{WA}" target="_blank" rel="noopener">Message us</a></div><div><b>Address</b><span>{"<br>".join(e(a) for a in S["address"])}</span></div></div></div>
-<div class="card rv"><h3>Sending stock for the first time?</h3><p>Please get a quote first, so we know what's coming and can book it in. We'll send you the delivery address details and what to put on your cartons.</p></div></div></section>
-{quote_section("Request a quote")}
+<span class="tag">Contact</span><h1>{words("Get a quote or ask a *question.*")}</h1>
+<p class="phero__lead">Send the form, message us on WhatsApp or email us. We usually reply within one working day.</p></div><span class="phero__glyph" aria-hidden="true">HI</span></section>
+<section class="section" style="padding-bottom:0"><div class="wrap two"><div class="card rv"><h3>Contact details</h3><div class="info"><div><b>Email</b><a href="mailto:{e(S["email"])}">{e(S["email"])}</a></div><div><b>Phone</b><a href="tel:{e(S["phone_tel"])}">{e(S["phone"])}</a></div><div><b>WhatsApp</b><a href="https://wa.me/{WA}" target="_blank" rel="noopener">Message us</a></div><div><b>UK</b><span>{ADDR}</span></div><div><b>USA</b><span>{US_ADDR}</span></div></div></div>
+<div class="card rv" data-d="120"><h3>Sending stock for the first time?</h3><p>Please book your order first, so we know what's coming. We'll send the delivery address details and what to write on your cartons.</p><a class="btn btn--dark" href="/order/">Book an order</a></div></div></section>
+{order_section("Request a quote")}
+<section class="section" style="padding-top:0"><div class="wrap"><div class="shead shead--c"><span class="tag">FAQ</span><h2>Before you get in touch</h2></div>{faq_html(GEN_FAQ[:5])}</div></section>
 '''
-render("/contact/", "Contact Prep Centers UK | Get an FBA Prep Quote", "Contact Prep Centers UK in London for an FBA prep, storage or 3PL fulfilment quote by form, WhatsApp, email or phone.", contact, "contact")
-booking = f'''
-<section class="phero"><div class="wrap"><nav class="crumbs"><a href="/">Home</a><span>/</span><span>Booking</span></nav>
-<span class="tag">Booking</span><h1>Book your stock in.</h1>
-<p class="phero__lead">Tell us what's arriving and when. We'll confirm the booking and send you delivery instructions for your supplier or forwarder.</p></div></section>
-{quote_section("Book a delivery", "Add your products, units and expected delivery date in the last box. We confirm on WhatsApp or by email.")}
-'''
-render("/booking/", "Book a Delivery | Prep Centers UK", "Book stock into the Prep Centers UK warehouse in London for FBA prep, storage or 3PL fulfilment.", booking, "booking")
-
-# ---------- blog index (posts still on the current WordPress site until they are moved) ----------
-POSTS = json.loads((SRC / "posts.json").read_text())
-blog = f'''
-<section class="phero"><div class="wrap"><nav class="crumbs"><a href="/">Home</a><span>/</span><span>Blog</span></nav>
-<span class="tag">Blog</span><h1>Guides for UK Amazon and ecommerce sellers.</h1>
-<p class="phero__lead">Practical guides on FBA prep, shipping to Amazon UK and fulfilment.</p></div></section>
-<section class="section"><div class="wrap"><div class="posts">{"".join(f'<a class="post rv" href="{e(p["url"])}"><h3>{e(p["title"])}</h3><span>Read the guide →</span></a>' for p in POSTS)}</div></div></section>
-'''
-render("/blog/", "Blog: FBA Prep and Fulfilment Guides | Prep Centers UK", "Guides for UK Amazon and ecommerce sellers on FBA prep, shipping to Amazon UK, 3PL fulfilment and storage.", blog, "blog")
+render("/contact/", "Contact Prep Centers | Get an FBA Prep Quote", "Contact Prep Centers in London or Kansas for an FBA prep, storage or 3PL fulfilment quote by form, WhatsApp, email or phone.", contact, "contact")
 
 # ---------- privacy + 404 ----------
 privacy = f'''
 <section class="phero"><div class="wrap"><span class="tag">Privacy</span><h1>Privacy policy</h1></div></section>
 <section class="section"><div class="wrap prose">
-<p>This policy explains what personal information Prep Centers UK collects through this website and how we use it.</p>
-<h2>What we collect</h2><p>When you use the quote form, your details open in WhatsApp (or your email app) and are only sent when you choose to send them. We receive the name, contact details and shipment information you include, and use it to reply and to provide our services.</p>
+<p>This policy explains what personal information Prep Centers collects through this website and how we use it.</p>
+<h2>What we collect</h2><p>When you use the quote or order form, your details open in WhatsApp (or your email app) and are only sent when you choose to send them. We receive the name, contact details and shipment information you include, and use it to reply and to provide our services.</p>
 <h2>How long we keep it</h2><p>We keep enquiry and client records for as long as needed to provide our services and meet legal and accounting requirements.</p>
 <h2>Your rights</h2><p>You can ask to see, correct or delete the personal information we hold about you by emailing <a href="mailto:{e(S["email"])}">{e(S["email"])}</a>.</p>
 <h2>Cookies</h2><p>This website does not use advertising cookies. If we add analytics in future, we will ask for your consent first.</p>
 </div></section>'''
-render("/privacy-policy/", "Privacy Policy | Prep Centers UK", "How Prep Centers UK collects and uses personal information sent through this website.", privacy, "privacy")
-nf = f'''<section class="phero"><div class="wrap"><span class="tag">404</span><h1>This box went to the wrong shelf.</h1><p class="phero__lead">The page you're looking for isn't here. Try one of our services or get in touch.</p>
-<div class="hero__ctas"><a class="btn btn--accent" href="/">Homepage</a><a class="btn btn--ghost" href="/contact/">Contact us</a></div></div></section>
+render("/privacy-policy/", "Privacy Policy | Prep Centers", "How Prep Centers collects and uses personal information sent through this website.", privacy, "privacy")
+nf = f'''<section class="phero"><div class="wrap"><span class="tag">404</span><h1>{words("This box went to the *wrong* shelf.")}</h1><p class="phero__lead">The page you're looking for isn't here. Try one of our services or get in touch.</p>
+<div class="hero__ctas"><a class="btn btn--lime" href="/">Homepage</a><a class="btn btn--ghost" href="/contact/">Contact us</a></div></div><span class="phero__glyph" aria-hidden="true">404</span></section>
 <section class="section"><div class="wrap"><div class="sgrid">{svc_cards()}</div></div></section>'''
-render("/404.html", "Page not found | Prep Centers UK", "This page could not be found.", nf, "nf")
+render("/404.html", "Page not found | Prep Centers", "This page could not be found.", nf, "nf")
 
-# ---------- sitemap, robots, htaccess ----------
+shutil.rmtree(ROOT / "blog", ignore_errors=True)
 today = datetime.date.today().isoformat()
-(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in URLS) + "</urlset>\n")
+(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in URLS if not u.endswith("/booking/")) + "</urlset>\n")
 (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /\n" if S.get("noindex") else f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
 print("built", len(URLS), "pages")

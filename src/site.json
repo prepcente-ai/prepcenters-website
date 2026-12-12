@@ -1,12 +1,24 @@
 {
-  "name": "Prep Centers UK",
-  "short": "prepcenters",
-  "base": "https://astute-darkblue-wasp-20.hostingersite.com",
-  "noindex": true,
-  "email": "info@prepcenters.co.uk",
-  "phone": "+1 307-207-6782",
-  "phone_tel": "+13072076782",
-  "whatsapp": "13072076782",
-  "address": ["Flat 1, Pembar Avenue", "London E17 6HN", "United Kingdom"],
-  "sister": {"name": "Amazioo", "url": "https://amazioo.com/"}
+ "name": "Prep Centers UK",
+ "short": "prepcenters",
+ "base": "https://astute-darkblue-wasp-20.hostingersite.com",
+ "noindex": true,
+ "email": "info@prepcenters.co.uk",
+ "phone": "+1 307-207-6782",
+ "phone_tel": "+13072076782",
+ "whatsapp": "13072076782",
+ "address": [
+  "Flat 1, Pembar Avenue",
+  "London E17 6HN",
+  "United Kingdom"
+ ],
+ "sister": {
+  "name": "Amazioo",
+  "url": "https://amazioo.com/"
+ },
+ "us_address": [
+  "11506 W 165th Terrace",
+  "Overland Park, Kansas 66221",
+  "United States"
+ ]
 }
