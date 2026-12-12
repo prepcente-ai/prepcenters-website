@@ -4,3 +4,4 @@ RewriteCond %{HTTP_HOST} ^(www\.)?prepcenters\.co\.uk$ [NC]
 RewriteRule ^(.*)$ https://blog.prepcenters.co.uk/$1 [L,R=301]
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://blog.prepcenters.co.uk%{REQUEST_URI} [L,R=301]
+ErrorDocument 404 /404.html

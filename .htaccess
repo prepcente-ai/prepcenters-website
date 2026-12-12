@@ -1,6 +1,19 @@
 RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# Old WordPress blog posts now live on blog.prepcenters.co.uk
+RewriteRule ^what-is-a-3pl-uk/?$ https://blog.prepcenters.co.uk/what-is-a-3pl-uk/ [L,R=301]
+RewriteRule ^ship-from-china-to-amazon-fba-uk/?$ https://blog.prepcenters.co.uk/ship-from-china-to-amazon-fba-uk/ [L,R=301]
+RewriteRule ^amazon-fba-shipment-delayed-rejected-uk/?$ https://blog.prepcenters.co.uk/amazon-fba-shipment-delayed-rejected-uk/ [L,R=301]
+RewriteRule ^amazon-fba-vs-fbm-uk/?$ https://blog.prepcenters.co.uk/amazon-fba-vs-fbm-uk/ [L,R=301]
+RewriteRule ^how-to-choose-fba-prep-centre-uk/?$ https://blog.prepcenters.co.uk/how-to-choose-fba-prep-centre-uk/ [L,R=301]
+RewriteRule ^how-to-send-stock-to-amazon-fba-uk/?$ https://blog.prepcenters.co.uk/how-to-send-stock-to-amazon-fba-uk/ [L,R=301]
+RewriteRule ^fba-prep-centre-cost-uk/?$ https://blog.prepcenters.co.uk/fba-prep-centre-cost-uk/ [L,R=301]
+RewriteRule ^furniture-fulfilment-services-guide/?$ https://blog.prepcenters.co.uk/ [L,R=301]
+RewriteRule ^best-shipping-software-for-ecommerce/?$ https://blog.prepcenters.co.uk/ [L,R=301]
+RewriteRule ^find-wholesale-suppliers-amazon-fba/?$ https://blog.prepcenters.co.uk/ [L,R=301]
+RewriteRule ^increase-ecommerce-product-conversion/?$ https://blog.prepcenters.co.uk/ [L,R=301]
+RewriteRule ^(blog|category/.*|tag/.*|author/.*)/?$ https://blog.prepcenters.co.uk/ [L,R=301]
 RedirectMatch 404 ^/(src|\.git)(/|$)
 <FilesMatch "^(build\.py|README\.md)$">
   Require all denied

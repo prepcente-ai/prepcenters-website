@@ -141,3 +141,18 @@
     document.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (t) spawn(t.clientX, t.clientY); }, { passive: true });
   }
 })();
+
+/* Blog: topic filter, search, TOC highlight */
+(function(){
+  var grid=document.getElementById('bgrid'); if(grid){
+    var cards=[].slice.call(grid.querySelectorAll('.bcard')),q=document.getElementById('bq'),cnt=document.getElementById('bcount'),empty=document.getElementById('bempty'),topic='all';
+    function run(){var t=(q&&q.value||'').trim().toLowerCase(),n=0;cards.forEach(function(c){var ok=(topic==='all'||c.dataset.topic===topic)&&(!t||c.dataset.text.indexOf(t)>-1);c.hidden=!ok;if(ok){n++;c.classList.add('in')}});if(cnt)cnt.textContent=n;if(empty)empty.hidden=n>0}
+    document.querySelectorAll('.bchip').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.bchip').forEach(function(x){x.classList.remove('is-on')});b.classList.add('is-on');topic=b.dataset.filter;run()})});
+    if(q)q.addEventListener('input',run);
+  }
+  var links=[].slice.call(document.querySelectorAll('.btoc a'));
+  if(links.length&&'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('is-on',a.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});
+    links.forEach(function(a){var h=document.getElementById(a.getAttribute('href').slice(1));if(h)io.observe(h)});
+  }
+})();

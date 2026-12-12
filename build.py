@@ -290,7 +290,123 @@ nf = f'''<section class="phero"><div class="wrap"><span class="tag">404</span><h
 <section class="section"><div class="wrap"><div class="sgrid">{svc_cards()}</div></div></section>'''
 render("/404.html", "Page not found | Prep Centers", "This page could not be found.", nf, "nf")
 
-# blog/ is the blog.prepcenters.co.uk folder (public_html/blog); built separately
+# ---------- Blog: blog.prepcenters.co.uk (served from the blog/ folder) ----------
+import re as _re, markdown as _md
+BLOG = "https://blog.prepcenters.co.uk"
+MAIN = "https://prepcenters.co.uk"
+TOPICS = {"fba-prep": ("FBA prep", "FBA"), "shipping": ("Shipping to Amazon", "SHIP"), "fulfilment": ("3PL and fulfilment", "3PL"), "seller-tips": ("Seller tips", "TIPS")}
+SVC = {x["slug"]: x for x in SVCS}
+POSTS = []
+for f in sorted((SRC / "posts").glob("*.md")):
+    raw = f.read_text(); first, rest = raw.split("\n", 1)
+    meta = json.loads(first.strip()[4:-3]); meta["slug"] = f.stem
+    meta["html"] = _md.markdown(rest, extensions=["tables"])
+    meta["minutes"] = max(3, round(len(rest.split()) / 220))
+    POSTS.append(meta)
+POSTS.sort(key=lambda m: m["date"], reverse=True)
+BLOG_DIR = ROOT / "blog"
+for old in BLOG_DIR.glob("*"):
+    if old.name in (".htaccess",): continue
+    shutil.rmtree(old) if old.is_dir() else old.unlink()
+BURLS = []
+def blog_abs(out):
+    out = _re.sub(r'(href|src)="/(?!/)', lambda m: f'{m.group(1)}="{MAIN}/', out)
+    return out.replace(f'href="{MAIN}/blog/', f'href="{BLOG}/')
+def blog_render(path, title, desc, body, schema=None, noindex=False):
+    canon = BLOG + path
+    out = P["head"] + P["header"] + body + P["footer"]
+    rep = {"TITLE": e(title), "DESC": e(desc), "ROBOTS": "noindex" if noindex else "index, follow, max-image-preview:large", "CANON": canon, "VER": VER, "BODY": "blog", "ORG": json.dumps(ORG),
+           "NAV_SERVICES": nav_services, "FOOT_SERVICES": foot_services, "EMAIL": S["email"], "PHONE": S["phone"], "PHONE_TEL": S["phone_tel"], "WA": WA,
+           "ADDRESS": ADDR, "US_ADDRESS": US_ADDR, "YEAR": str(datetime.date.today().year)}
+    for k, v in rep.items(): out = out.replace("{{" + k + "}}", v)
+    out = out.replace('<a href="/contact/">Contact</a>\n    </nav>', f'<a href="/blog/" aria-current="page">Blog</a>\n      <a href="/contact/">Contact</a>\n    </nav>', 1)
+    out = out.replace('<span>PREP<b>CENTERS</b></span></a>', '<span>PREP<b>CENTERS</b></span><i class="logo__tag">Blog</i></a>', 1)
+    if schema: out = out.replace("</body>", "".join(f'<script type="application/ld+json">{json.dumps(x)}</script>' for x in schema) + "</body>")
+    out = blog_abs(out)
+    f = BLOG_DIR / (path.strip("/") + "/index.html" if path not in ("/", "/404.html") else ("index.html" if path == "/" else "404.html"))
+    f.parent.mkdir(parents=True, exist_ok=True); f.write_text(out)
+    if not noindex: BURLS.append(canon)
+
+def bcover(m, big=False):
+    name, glyph = TOPICS.get(m["topic"], ("Guide", "PC"))
+    return f'<div class="bcov{" bcov--big" if big else ""}" aria-hidden="true"><span class="bcov__tag">{e(name)}</span><span class="bcov__glyph">{e(glyph)}</span><span class="bcov__brand">PREP<b>CENTERS</b> BLOG</span></div>'
+def bcard(m):
+    name = TOPICS.get(m["topic"], ("Guide", ""))[0]
+    txt = (m["title"] + " " + m["description"] + " " + name).lower()
+    return (f'<a class="bcard rv" href="{BLOG}/{m["slug"]}/" data-topic="{m["topic"]}" data-text="{e(txt)}">{bcover(m)}<div class="bcard__body">'
+            f'<span class="bcard__meta">{e(name)} · {m["minutes"]} min read</span><h3>{e(m["title"])}</h3><p>{e(m["description"])}</p><span class="bcard__go">Read the guide</span></div></a>')
+def fmt(d): return datetime.date.fromisoformat(d).strftime("%-d %b %Y")
+
+used = [t for t in TOPICS if any(m["topic"] == t for m in POSTS)]
+chips = '<button class="bchip is-on" data-filter="all">All guides</button>' + "".join(f'<button class="bchip" data-filter="{t}">{e(TOPICS[t][0])}</button>' for t in used)
+feat = POSTS[0]
+bhome = f'''
+<section class="phero bhero"><div class="grid-bg"></div><div class="wrap">
+  <nav class="crumbs"><a href="/">prepcenters.co.uk</a><span>/</span><span>Blog</span></nav>
+  <span class="tag">The Prep Centers blog</span><h1>{words("Guides for *Amazon* and ecommerce sellers.")}</h1>
+  <p class="phero__lead">Plain answers on FBA prep, shipping stock to Amazon, 3PL fulfilment and growing your online store, from the team that preps stock every day.</p>
+  <form class="bsearch" role="search" onsubmit="return false"><label class="sr-only" for="bq">Search guides</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="bq" type="search" placeholder="Search, e.g. FNSKU, 3PL, China" autocomplete="off"></form>
+</div><span class="phero__glyph" aria-hidden="true">BLOG</span></section>
+<section class="section" style="padding-bottom:0"><div class="wrap"><a class="bfeat rv" href="{BLOG}/{feat["slug"]}/">{bcover(feat, True)}<div class="bfeat__body"><span class="tag">Latest guide</span><span class="bcard__meta">{e(TOPICS[feat["topic"]][0])} · {fmt(feat["date"])} · {feat["minutes"]} min read</span><h2>{e(feat["title"])}</h2><p>{e(feat["description"])}</p><span class="btn btn--dark btn--sm">Read the guide <span class="arr">→</span></span></div></a></div></section>
+<section class="section"><div class="wrap"><div class="bhead"><div><span class="tag">All guides</span><h2>Learn before you ship.</h2></div><p class="bcount"><b id="bcount">{len(POSTS)}</b> guides</p></div>
+<div class="bchips">{chips}</div><div class="bgrid" id="bgrid">{"".join(bcard(m) for m in POSTS)}</div><p class="bempty" id="bempty" hidden>No guide matches that yet. Ask us on WhatsApp and we'll answer.</p></div></section>
+<section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">Our services</span><h2>Rather have it done for you?</h2><p>Everything we write about, we do for sellers every day in London and Kansas.</p></div><div class="sgrid">{svc_cards()}</div></div></section>
+{order_section()}
+'''
+blog_render("/", "Prep Centers Blog: FBA Prep, Shipping and 3PL Guides for UK Sellers", "Practical guides from Prep Centers on Amazon FBA prep, sending stock to Amazon UK, shipping from China, FBA vs FBM and 3PL fulfilment.", bhome,
+            [{"@context": "https://schema.org", "@type": "Blog", "name": "Prep Centers Blog", "url": BLOG + "/", "publisher": {"@type": "Organization", "name": "Prep Centers", "url": MAIN + "/"},
+              "blogPost": [{"@type": "BlogPosting", "headline": m["title"], "url": f'{BLOG}/{m["slug"]}/', "datePublished": m["date"]} for m in POSTS]}])
+
+def _slug(t): return _re.sub(r"[^a-z0-9]+", "-", _re.sub(r"<[^>]+>", "", t).lower()).strip("-")[:60]
+for m in POSTS:
+    toc = []
+    def _h2(x):
+        sid = _slug(x.group(1)) or f"s{len(toc)}"; toc.append((sid, _re.sub(r"^\d+\.\s*", "", _re.sub(r"<[^>]+>", "", x.group(1))))); return f'<h2 id="{sid}">{x.group(1)}</h2>'
+    phtml = _re.sub(r"<h2>(.*?)</h2>", _h2, m["html"])
+    sv = SVC.get(m["services"][0])
+    box = (f'<aside class="bbox"><span class="tag">Need this done for you?</span><h3>{e(sv["title"])}</h3><p>{e(sv["desc"])}</p>'
+           f'<div class="bbox__ctas"><a class="btn btn--dark btn--sm" href="/contact/#quote">Get a free quote</a><a class="btn btn--line btn--sm" href="/order/">Book an order</a><a class="bbox__more" href="/{sv["slug"]}/">About this service →</a></div></aside>') if sv else ""
+    parts = phtml.split("<h2 ")
+    phtml = ("<h2 ".join(parts[:3]) + box + "<h2 " + "<h2 ".join(parts[3:])) if len(parts) >= 4 else phtml + box
+    toc_html = "".join(f'<li><a href="#{a}">{e(b)}</a></li>' for a, b in toc)
+    owner = ('<div class="bowner rv"><img src="/assets/umar-farooq-2-480.webp" alt="Umar Farooq, owner of Prep Centers" width="480" height="600" loading="lazy"><div><span class="tag">From the Prep Centers team</span>'
+             '<h3>Prep Centers</h3><p>FBA prep, storage and 3PL fulfilment in London and Overland Park, Kansas. Owned and run by Umar Farooq, founder of our sister company Amazioo Limited (amazioo.com).</p>'
+             '<div class="bowner__links"><a href="/about/">About us</a><a href="/contact/#quote">Get a quote</a><a href="https://wa.me/' + WA + '" target="_blank" rel="noopener">WhatsApp us</a></div></div></div>')
+    side = (f'<aside class="bside"><nav class="btoc" aria-label="On this page"><span class="btoc__h">On this page</span><ol>{toc_html}</ol></nav>'
+            f'<div class="bside__cta"><span class="code">{e(sv["code"]) if sv else "PC"}</span><h3>{e(sv["title"]) if sv else "Prep Centers"}</h3><p>Clear per-unit price. UK and USA warehouses.</p>'
+            f'<a class="btn btn--lime btn--sm btn--block" href="/contact/#quote">Get a free quote</a><a class="btn btn--ghost btn--sm btn--block" href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp us</a></div></aside>')
+    related = [x for x in POSTS if x is not m][:3]
+    faqs = m.get("faqs", [])
+    canon = f'{BLOG}/{m["slug"]}/'
+    body = f'''
+<section class="phero bpost-hero"><div class="grid-bg"></div><div class="wrap">
+  <nav class="crumbs"><a href="{BLOG}/">Blog</a><span>/</span><span>{e(TOPICS[m["topic"]][0])}</span></nav>
+  <h1>{e(m["title"])}</h1><p class="phero__lead">{e(m["description"])}</p>
+  <p class="bmeta"><span>By the Prep Centers team</span><span>{fmt(m["date"])}</span><span>{m["minutes"]} min read</span></p>
+</div></section>
+<section class="section bpost-sec"><div class="wrap bpost-layout"><article class="prose bprose">{phtml}{owner}</article>{side}</div></section>
+{f'<section class="section" style="padding-top:0"><div class="wrap"><div class="shead shead--c"><span class="tag">FAQ</span><h2>Common questions</h2></div>{faq_html(faqs)}</div></section>' if faqs else ""}
+<section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">Keep reading</span><h2>More guides</h2></div><div class="bgrid">{"".join(bcard(x) for x in related)}</div></div></section>
+{order_section()}
+'''
+    schema = [{"@context": "https://schema.org", "@type": "BlogPosting", "headline": m["title"], "description": m["description"], "datePublished": m["date"], "dateModified": m.get("updated", m["date"]),
+               "author": {"@type": "Organization", "name": "Prep Centers", "url": MAIN + "/"}, "publisher": {"@type": "Organization", "name": "Prep Centers", "logo": {"@type": "ImageObject", "url": MAIN + "/assets/logo-icon.svg"}}, "mainEntityOfPage": canon},
+              {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blog", "item": BLOG + "/"}, {"@type": "ListItem", "position": 2, "name": m["title"], "item": canon}]}]
+    if faqs: schema.append(faq_schema(faqs))
+    blog_render(f'/{m["slug"]}/', m["title"] + " | Prep Centers", m["description"], body, schema)
+
+blog_render("/404.html", "Page not found | Prep Centers Blog", "This guide could not be found.", f'<section class="phero"><div class="wrap"><span class="tag">404</span><h1>{words("This guide went to the *wrong* shelf.")}</h1><div class="hero__ctas"><a class="btn btn--lime" href="{BLOG}/">Blog home</a><a class="btn btn--ghost" href="/">prepcenters.co.uk</a></div></div></section><section class="section"><div class="wrap"><div class="bgrid">{"".join(bcard(x) for x in POSTS[:3])}</div></div></section>', noindex=True)
+(BLOG_DIR / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{u}</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></url>\n" for u in BURLS) + "</urlset>\n")
+(BLOG_DIR / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BLOG}/sitemap.xml\n")
+(BLOG_DIR / ".htaccess").write_text("""RewriteEngine On
+# This folder is blog.prepcenters.co.uk. prepcenters.co.uk/blog/... goes to the subdomain.
+RewriteCond %{HTTP_HOST} ^(www\\.)?prepcenters\\.co\\.uk$ [NC]
+RewriteRule ^(.*)$ https://blog.prepcenters.co.uk/$1 [L,R=301]
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://blog.prepcenters.co.uk%{REQUEST_URI} [L,R=301]
+ErrorDocument 404 /404.html
+""")
+print("blog posts:", len(POSTS))
 today = datetime.date.today().isoformat()
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in URLS if not u.endswith("/booking/")) + "</urlset>\n")
 (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /\n" if S.get("noindex") else f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
