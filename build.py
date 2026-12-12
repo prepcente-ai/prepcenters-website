@@ -133,10 +133,9 @@ def journey_html():
 <div class="jstatus"><span>Status</span><b id="jstate">Waiting at supplier</b></div></div><div class="jsteps">{steps}</div></div></div></section>'''
 
 def reviews_html():
-    slides = "".join(f'<figure class="rev" style="margin:0"><div class="rev__stars" aria-label="5 stars">★★★★★</div><p>{e(t)}</p><figcaption class="rev__who"><span class="rev__av">{e(n[0])}</span><span><b>{e(n)}</b><small>{e(r)}</small></span></figcaption></figure>' for n, r, t in REVIEWS)
-    dots = "".join(f'<button class="rs__dot" aria-label="Review {i+1}"></button>' for i in range(len(REVIEWS)))
-    return f'''<div class="rs rv" aria-roledescription="carousel"><div class="rs__track">{slides}</div>
-<div class="rs__nav"><button class="rs__btn" data-dir="-1" aria-label="Previous review">←</button><div class="rs__dots">{dots}</div><button class="rs__btn" data-dir="1" aria-label="Next review">→</button></div></div>'''
+    one = "".join(f'<figure class="rev" style="margin:0"><div class="rev__stars" aria-label="5 stars">★★★★★</div><p>{e(t)}</p><figcaption class="rev__who"><span class="rev__av">{e(n[0])}</span><span><b>{e(n)}</b><small>{e(r)}</small></span></figcaption></figure>' for n, r, t in REVIEWS)
+    group = one * 2  # enough cards to fill wide screens
+    return f'''<div class="rmq rv" aria-label="Client reviews"><div class="rmq__track"><div class="rmq__group">{group}</div><div class="rmq__group" aria-hidden="true">{group}</div></div></div>'''
 
 STORY = [("6+ years ago", "It started with Amazon sellers", "Umar Farooq began helping Amazon and online sellers with their accounts, sourcing and setup, and founded Amazioo Limited."),
          ("3 years ago", "Prep Centers opens in London", "Sellers kept asking for a prep partner they could trust, so we started our own FBA prep service in London. We've been prepping, labelling and shipping stock to Amazon ever since."),

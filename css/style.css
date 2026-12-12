@@ -401,3 +401,12 @@ html{overflow-x:clip}
  .ft{padding-top:64px}
  .wa{width:52px;height:52px;right:14px;bottom:14px}
 }
+/* reviews: always-moving slider */
+.rmq{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);padding:10px 0 20px}
+.rmq__track{display:flex;width:max-content;animation:rmq 45s linear infinite}
+.rmq:hover .rmq__track,.rmq:active .rmq__track{animation-play-state:paused}
+.rmq__group{display:flex;gap:20px;padding-right:20px}
+.rmq .rev{flex:0 0 400px}
+@keyframes rmq{to{transform:translateX(-50%)}}
+@media (max-width:640px){.rmq .rev{flex-basis:300px}.rmq__track{animation-duration:32s}}
+@media (prefers-reduced-motion:reduce){.rmq__track{animation:none}.rmq{overflow-x:auto}}
