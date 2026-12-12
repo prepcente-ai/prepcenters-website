@@ -113,9 +113,21 @@ JOURNEY = [("Stock arrives", "Your supplier or forwarder delivers to our UK or U
 DIY = ["Labelling thousands of units at home", "Shipments delayed or refused for wrong labels", "Paying for Amazon's own prep and relabelling", "No one checks supplier deliveries", "Your time goes on boxes, not growth"]
 US = ["Trained team labels and packs your stock", "Prep done to Amazon's current rules", "Clear per-unit price agreed upfront", "Every delivery counted and checked", "You focus on sourcing and selling"]
 
+def stack_html(steps, dark=False):
+    return '<ol class="stack">' + "".join(f'<li class="stack__item" style="--i:{i}"><div class="stack__card rv"><span class="stack__n">{i+1:02d}</span><h3>{e(a)}</h3>{f"<p>{e(b)}</p>" if b else ""}</div></li>' for i, (a, b) in enumerate(steps)) + "</ol>"
+
+def founder_html():
+    return f'''<section class="section founder"><div class="wrap"><div class="founder__card rv">
+<figure class="founder__img"><img src="/assets/umar-farooq-2-800.webp" srcset="/assets/umar-farooq-2-480.webp 480w, /assets/umar-farooq-2-800.webp 800w" sizes="(max-width:800px) 80vw, 360px" alt="Umar Farooq, owner of Prep Centers" width="800" height="1000" loading="lazy"><figcaption><b>Umar Farooq</b><span>Owner and CEO</span></figcaption></figure>
+<div class="founder__body"><span class="tag">Meet the owner</span><h2>A real owner behind <span class="hl">every shipment.</span></h2>
+<p>Prep Centers is owned and run by Umar Farooq, who also founded our sister company Amazioo. He has worked with Amazon and ecommerce sellers for more than six years, and set up Prep Centers so sellers have a prep and fulfilment partner they can actually reach.</p>
+<p>When you work with us, you deal with a small team that knows your account, and the owner is never more than a message away.</p>
+<div class="hero__ctas"><a class="btn btn--lime" href="/contact/#quote">Talk to us <span class="arr">→</span></a><a class="btn btn--ghost" href="https://www.linkedin.com/in/umar-farooq-685153454/" target="_blank" rel="noopener">Umar on LinkedIn</a></div></div>
+</div></div></section>'''
+
 def journey_html():
     stops = "".join(f'<span class="jstop" style="left:{12 + i * 19}%"><small>{e(t.split(" ")[0])}</small></span>' for i, (t, _) in enumerate(JOURNEY))
-    steps = "".join(f'<div class="jstep"><span class="jstep__n">STEP 0{i+1}</span><h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, (t, d) in enumerate(JOURNEY))
+    steps = "".join(f'<div class="jstep" style="--i:{i}"><span class="jstep__n">STEP 0{i+1}</span><h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, (t, d) in enumerate(JOURNEY))
     return f'''<section class="section journey"><div class="wrap"><div class="shead"><span class="tag">How it works</span><h2>Follow one box from supplier to Amazon.</h2><p>Scroll down and watch the box move through our warehouse.</p></div>
 <div class="journey__in"><div class="journey__sticky" aria-hidden="true"><div class="jtitle"><small>Live shipment</small><b>Carton #PC-0042</b></div><div class="jpath"><div class="jpath__fill"></div></div>{stops}<div class="jbox"></div>
 <div class="jstatus"><span>Status</span><b id="jstate">Waiting at supplier</b></div></div><div class="jsteps">{steps}</div></div></div></section>'''
@@ -140,7 +152,7 @@ home = f'''
   </div>
   <div class="scene" aria-hidden="true"><div class="orbit"></div><div class="orbit orbit--2"></div>
     <div class="cube"><div class="cube__f f1"><img src="/assets/logo.webp" alt=""></div><div class="cube__f f2"><span><b>FBA</b>PREP</span></div><div class="cube__f f3"><span><b>3PL</b>FULFIL</span></div><div class="cube__f f4"><span><b>SKU</b>LABELS</span></div><div class="cube__f f5"></div><div class="cube__f f6"></div></div>
-    <span class="float float--1"><i></i>Received · 48 cartons</span><span class="float float--2"><i></i>FNSKU labelled</span><span class="float float--3"><i></i>Shipped to Amazon</span>
+    <span class="scene__hint">Drag to turn the box</span><span class="float float--1"><i></i>Received · 48 cartons</span><span class="float float--2"><i></i>FNSKU labelled</span><span class="float float--3"><i></i>Shipped to Amazon</span>
   </div>
 </div>
 <div class="belt" aria-hidden="true"><div class="scanner"></div><div class="belt__box"></div><div class="belt__box belt__box--b"></div><div class="belt__box belt__box--c"></div><div class="belt__box belt__box--d"></div><div class="belt__track"></div><div class="belt__rollers"></div></div>
@@ -157,6 +169,7 @@ home = f'''
 <section class="section"><div class="wrap"><div class="shead shead--c"><span class="tag">Why sellers switch</span><h2>Doing it yourself vs. Prep Centers</h2></div>
 <div class="cmp"><div class="cmp__col cmp__col--diy rv"><h3>Doing it yourself</h3><ul>{"".join(f"<li>{e(x)}</li>" for x in DIY)}</ul></div><div class="cmp__col cmp__col--us rv" data-d="120"><h3>With Prep Centers</h3><ul>{"".join(f"<li>{e(x)}</li>" for x in US)}</ul></div></div></div></section>
 <section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">Reviews</span><h2>What sellers say about us.</h2></div>{reviews_html()}</div></section>
+{founder_html()}
 <section class="section" style="padding-top:0"><div class="wrap"><div class="shead shead--c"><span class="tag">FAQ</span><h2>Common questions</h2></div>{faq_html(GEN_FAQ)}</div></section>
 {order_section()}
 '''
@@ -188,7 +201,7 @@ for s in SVCS:
 <section class="section"><div class="wrap"><div class="shead"><span class="tag">What's included</span><h2>What we do for you</h2></div>
 <ul class="inc">{"".join(f'<li class="rv" data-d="{(i % 3) * 80}">{e(x)}</li>' for i, x in enumerate(s["includes"]))}</ul></div></section>
 {f'<section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">Who it is for</span><h2>Built for sellers like you</h2></div><div class="who rv">{"".join(f"<span>{e(x)}</span>" for x in who)}</div></div></section>' if who else ""}
-<section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">How it works</span><h2>Simple from start to finish</h2></div>{steps_html([(x, "") for x in s["steps"]])}</div></section>
+<section class="section" style="padding-top:0"><div class="wrap stack-wrap"><div class="shead stack-head"><span class="tag">How it works</span><h2>Simple from start to finish</h2><p>Four steps, and we keep you updated at each one.</p><a class="btn btn--dark" href="/order/">Book an order</a></div>{stack_html([(x, "") for x in s["steps"]])}</div></section>
 {f'<section class="section dark"><div class="wrap"><div class="shead"><span class="tag">Problems we prevent</span><h2>The mistakes that cost sellers money.</h2></div><div class="mistakes">{"".join(f"<div class=\"mistake rv\"><b>{e(a)}</b><p>{e(b)}</p></div>" for a, b in mist)}</div></div></section>' if mist else ""}
 {locations_html()}
 <section class="section" style="padding-top:0"><div class="wrap"><div class="shead shead--c"><span class="tag">FAQ</span><h2>Questions about {e(s["title"])}</h2></div>{faq_html(s["faqs"])}</div></section>
@@ -205,7 +218,7 @@ order = f'''
 <section class="phero"><div class="wrap"><nav class="crumbs"><a href="/">Home</a><span>/</span><span>Book an order</span></nav>
 <span class="tag">Book an order</span><h1>{words("Book your stock *in.*")}</h1>
 <p class="phero__lead">Tell us what's arriving, how much and when. We confirm the booking and send delivery instructions for your supplier or forwarder.</p></div><span class="phero__glyph" aria-hidden="true">PO</span></section>
-<section class="section" style="padding-bottom:0"><div class="wrap">{steps_html([("Fill in the order form", "SKUs, units, cartons, arrival date and the services you need."), ("We confirm", "You get a confirmation and our delivery instructions on WhatsApp or email."), ("Your stock arrives", "We count, check and prep it, and keep you updated."), ("Shipped", "Sent to Amazon or your customers, with tracking.")])}</div></section>
+<section class="section" style="padding-bottom:0"><div class="wrap stack-wrap"><div class="shead stack-head"><span class="tag">How booking works</span><h2>From form to shipped in four steps.</h2></div>{stack_html([("Fill in the order form", "SKUs, units, cartons, arrival date and the services you need."), ("We confirm", "You get a confirmation and our delivery instructions on WhatsApp or email."), ("Your stock arrives", "We count, check and prep it, and keep you updated."), ("Shipped", "Sent to Amazon or your customers, with tracking.")])}</div></section>
 {order_section("Book an order", "Choose 'Book an order', fill in the details and send. Need a price first? Switch to 'Get a quote'.", "order", "form")}
 '''
 render("/order/", "Book an Order | Prep Centers UK and USA", "Book stock into Prep Centers in London or Kansas for FBA prep, storage or fulfilment. Send your SKUs, units and arrival date.", order, "order")
@@ -226,6 +239,7 @@ about = f'''
   <div class="card rv" data-d="120"><h3>Talk to us</h3><div class="info"><div><b>Email</b><a href="mailto:{e(S["email"])}">{e(S["email"])}</a></div><div><b>Phone</b><a href="tel:{e(S["phone_tel"])}">{e(S["phone"])}</a></div><div><b>WhatsApp</b><a href="https://wa.me/{WA}" target="_blank" rel="noopener">Message us</a></div><div><b>UK</b><span>{ADDR}</span></div><div><b>USA</b><span>{US_ADDR}</span></div></div>
   <a class="btn btn--lime btn--block" href="/contact/#quote">Get a free quote</a></div>
 </div></section>
+{founder_html()}
 {journey_html()}
 {locations_html()}
 <section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">Reviews</span><h2>What sellers say about us.</h2></div>{reviews_html()}</div></section>
@@ -240,6 +254,9 @@ contact = f'''
 <p class="phero__lead">Send the form, message us on WhatsApp or email us. We usually reply within one working day.</p></div><span class="phero__glyph" aria-hidden="true">HI</span></section>
 <section class="section" style="padding-bottom:0"><div class="wrap two"><div class="card rv"><h3>Contact details</h3><div class="info"><div><b>Email</b><a href="mailto:{e(S["email"])}">{e(S["email"])}</a></div><div><b>Phone</b><a href="tel:{e(S["phone_tel"])}">{e(S["phone"])}</a></div><div><b>WhatsApp</b><a href="https://wa.me/{WA}" target="_blank" rel="noopener">Message us</a></div><div><b>UK</b><span>{ADDR}</span></div><div><b>USA</b><span>{US_ADDR}</span></div></div></div>
 <div class="card rv" data-d="120"><h3>Sending stock for the first time?</h3><p>Please book your order first, so we know what's coming. We'll send the delivery address details and what to write on your cartons.</p><a class="btn btn--dark" href="/order/">Book an order</a></div></div></section>
+<section class="section" style="padding-bottom:0"><div class="wrap"><div class="shead"><span class="tag">Find us</span><h2>Our warehouses on the map</h2></div><div class="maps">
+<figure class="map rv"><iframe title="Prep Centers UK on Google Maps" src="https://www.google.com/maps?q={e("Pembar Avenue, London E17 6HN, United Kingdom").replace(" ", "+")}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><figcaption><b>London, United Kingdom</b>{ADDR}</figcaption></figure>
+<figure class="map rv" data-d="120"><iframe title="Prep Centers USA on Google Maps" src="https://www.google.com/maps?q={e("11506 W 165th Terrace, Overland Park, KS 66221").replace(" ", "+")}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><figcaption><b>Overland Park, Kansas, USA</b>{US_ADDR}</figcaption></figure></div></div></section>
 {order_section("Request a quote")}
 <section class="section" style="padding-top:0"><div class="wrap"><div class="shead shead--c"><span class="tag">FAQ</span><h2>Before you get in touch</h2></div>{faq_html(GEN_FAQ[:5])}</div></section>
 '''

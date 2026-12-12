@@ -31,6 +31,22 @@
     boxes.forEach(function (bx) { var r = bx.getBoundingClientRect(); bx.classList.toggle("lbl", r.left + r.width / 2 > mid); });
     requestAnimationFrame(loop);
   })();
+  /* 3D cube: spins by itself, and can be turned by hand (mouse or touch) */
+  var scene = $(".scene"), cube = $(".cube");
+  if (scene && cube) {
+    cube.classList.add("js");
+    var ry = 0, rx = -22, vy = reduce ? 0 : 0.25, drag = false, lx = 0, ly = 0, idle = 0;
+    var draw = function () { cube.style.transform = "rotateX(" + rx + "deg) rotateY(" + ry + "deg)"; };
+    (function tick() { if (!drag) { ry += vy; if (idle > 0) idle--; else vy += (0.25 - vy) * 0.02; draw(); } requestAnimationFrame(tick); })();
+    scene.addEventListener("pointerdown", function (e) { drag = true; lx = e.clientX; ly = e.clientY; scene.classList.add("dragging"); try { scene.setPointerCapture(e.pointerId); } catch (x) {} });
+    scene.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+      ry += dx * 0.5; rx = Math.max(-80, Math.min(80, rx - dy * 0.4)); vy = dx * 0.2; draw();
+    });
+    var end = function () { if (!drag) return; drag = false; idle = 60; scene.classList.remove("dragging"); };
+    scene.addEventListener("pointerup", end); scene.addEventListener("pointercancel", end); scene.addEventListener("pointerleave", end);
+  }
   /* journey: box travels through stations as you scroll */
   var J = $(".journey"), steps = $$(".jstep"), stops = $$(".jstop"), fill = $(".jpath__fill"), jbox = $(".jbox"), jst = $("#jstate");
   var labels = ["Waiting at supplier", "Received and counted", "Checked: no damage", "FNSKU labelled", "Packed in cartons", "On its way to Amazon"];
