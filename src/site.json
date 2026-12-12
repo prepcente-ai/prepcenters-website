@@ -1,24 +1,25 @@
 {
- "name": "Prep Centers UK",
- "short": "prepcenters",
- "base": "https://prepcenters.co.uk",
- "noindex": false,
- "email": "info@prepcenters.co.uk",
- "phone": "+1 307-207-6782",
- "phone_tel": "+13072076782",
- "whatsapp": "13072076782",
- "address": [
-  "Flat 1, Pembar Avenue",
-  "London E17 6HN",
-  "United Kingdom"
- ],
- "sister": {
-  "name": "Amazioo",
-  "url": "https://amazioo.com/"
- },
- "us_address": [
-  "11506 W 165th Terrace",
-  "Overland Park, Kansas 66221",
-  "United States"
- ]
+  "name": "Prep Centers UK",
+  "short": "prepcenters",
+  "base": "https://prepcenters.co.uk",
+  "noindex": false,
+  "email": "info@prepcenters.co.uk",
+  "phone": "+1 307-207-6782",
+  "phone_tel": "+13072076782",
+  "whatsapp": "13072076782",
+  "address": [
+    "Flat 1, Pembar Avenue",
+    "London E17 6HN",
+    "United Kingdom"
+  ],
+  "sister": {
+    "name": "Amazioo",
+    "url": "https://amazioo.com/"
+  },
+  "us_address": [
+    "11506 W 165th Terrace",
+    "Overland Park, Kansas 66221",
+    "United States"
+  ],
+  "ga_id": "G-NCTXRLCQSX"
 }

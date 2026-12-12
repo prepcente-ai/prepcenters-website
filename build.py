@@ -26,12 +26,23 @@ ORG = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": S["na
 nav_services = "".join(f'<a href="/{s["slug"]}/"><span class="code">{e(s["code"])}</span>{e(s["title"])}</a>' for s in SVCS)
 foot_services = "".join(f'<li><a href="/{s["slug"]}/">{e(s["nav"])}</a></li>' for s in SVCS)
 
-def render(path, title, desc, body, cls="", schema=None):
+import sys; sys.path.insert(0, str(SRC)); import og as OG
+OG.make(ROOT, ROOT / "assets/og/default.png", "Amazon FBA prep, storage and 3PL in the UK and USA", "London and Kansas warehouses", "PREP")
+def load_posts():
+    import markdown as _mdx
+    out = []
+    for f in sorted((SRC / "posts").glob("*.md")):
+        raw = f.read_text(); first, rest = raw.split("\n", 1)
+        meta = json.loads(first.strip()[4:-3]); meta["slug"] = f.stem; meta["body_md"] = rest
+        out.append(meta)
+    return sorted(out, key=lambda m: m["date"], reverse=True)
+POSTS_META = load_posts()
+def render(path, title, desc, body, cls="", schema=None, og=None):
     canon = BASE + path
     robots = "noindex, nofollow" if S.get("noindex") else "index, follow, max-image-preview:large"
     out = P["head"] + P["header"] + body + P["footer"]
-    rep = {"TITLE": e(title), "DESC": e(desc), "ROBOTS": robots, "CANON": canon, "VER": VER, "BODY": cls, "ORG": json.dumps(ORG),
-           "NAV_SERVICES": nav_services, "FOOT_SERVICES": foot_services, "EMAIL": S["email"], "PHONE": S["phone"], "PHONE_TEL": S["phone_tel"], "WA": WA,
+    rep = {"TITLE": e(title), "DESC": e(desc), "ROBOTS": robots, "CANON": canon, "VER": VER, "BODY": cls, "ORG": json.dumps(ORG), "OGIMG": og or BASE + "/assets/og/default.png", "OGTYPE": "website",
+           "NAV_SERVICES": nav_services, "FOOT_SERVICES": foot_services, "EMAIL": S["email"], "PHONE": S["phone"], "PHONE_TEL": S["phone_tel"], "WA": WA, "GA": S.get("ga_id", ""),
            "ADDRESS": ADDR, "US_ADDRESS": US_ADDR, "YEAR": str(datetime.date.today().year)}
     for k, v in rep.items(): out = out.replace("{{" + k + "}}", v)
     if schema: out = out.replace("</body>", "".join(f'<script type="application/ld+json">{json.dumps(x)}</script>' for x in schema) + "</body>")
@@ -200,8 +211,15 @@ EXTRA = {
    [("Long-term storage fees", "Keep overflow stock with us and send Amazon what sells."), ("Stock-outs", "Replenish Amazon in smaller batches when you need to."), ("No idea what's in stock", "We keep a clear count and update you.")]),
  "3pl-ecommerce-fulfilment-uk": (["Shopify and website sellers", "eBay, Etsy and TikTok Shop sellers", "Amazon FBM sellers", "Brands with B2B orders"],
    [("Late dispatch", "Orders are picked, packed and shipped with tracking."), ("Wrong items sent", "Orders are checked before they're sealed."), ("Messy returns", "Returns are checked and restocked or set aside.")])}
+def svc_guides(slug):
+    ps = [m for m in POSTS_META if slug in m.get("services", [])] or POSTS_META
+    ps = ps[:3]
+    if not ps: return ""
+    cards = "".join(f'<a class="gcard rv" href="https://blog.prepcenters.co.uk/{m["slug"]}/"><span class="gcard__k">Guide</span><h3>{e(m["title"])}</h3><p>{e(m["description"])}</p><span class="gcard__go">Read on our blog →</span></a>' for m in ps)
+    return f'<section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">From our blog</span><h2>Guides before you ship</h2><p>Free, plain guides from the team that preps stock every day.</p></div><div class="ggrid">{cards}</div><p class="gmore"><a class="btn btn--line" href="https://blog.prepcenters.co.uk/">Visit the Prep Centers blog <span class="arr">→</span></a></p></div></section>'
 for s in SVCS:
     who, mist = EXTRA.get(s["slug"], ([], []))
+    OG.make(ROOT, ROOT / f'assets/og/{s["slug"]}.png', s["h1"].replace("*", ""), s["title"], s["code"])
     body = f'''
 <section class="phero"><div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Services</span><span>/</span><span>{e(s["title"])}</span></nav>
@@ -216,13 +234,14 @@ for s in SVCS:
 {f'<section class="section dark"><div class="wrap"><div class="shead"><span class="tag">Problems we prevent</span><h2>The mistakes that cost sellers money.</h2></div><div class="mistakes">{"".join(f"<div class=\"mistake rv\"><b>{e(a)}</b><p>{e(b)}</p></div>" for a, b in mist)}</div></div></section>' if mist else ""}
 {locations_html()}
 <section class="section" style="padding-top:0"><div class="wrap"><div class="shead shead--c"><span class="tag">FAQ</span><h2>Questions about {e(s["title"])}</h2></div>{faq_html(s["faqs"])}</div></section>
+{svc_guides(s["slug"])}
 {order_section("Get a quote for " + s["title"])}
 <section class="section" style="padding-top:0"><div class="wrap"><div class="shead"><span class="tag">More services</span><h2>Often combined with</h2></div><div class="sgrid">{svc_cards(s["slug"])}</div></div></section>
 '''
     schema = [faq_schema(s["faqs"]), {"@context": "https://schema.org", "@type": "Service", "name": s["title"], "description": s["desc"], "areaServed": ["GB", "US"],
               "provider": {"@type": "LocalBusiness", "name": S["name"], "url": BASE + "/"}},
               {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": s["title"], "item": f'{BASE}/{s["slug"]}/'}]}]
-    render(f'/{s["slug"]}/', s["seo_title"], s["desc"], body, "svc", schema)
+    render(f'/{s["slug"]}/', s["seo_title"], s["desc"], body, "svc", schema, og=f'{BASE}/assets/og/{s["slug"]}.png')
 
 # ---------- order ----------
 order = f'''
@@ -282,7 +301,7 @@ privacy = f'''
 <h2>What we collect</h2><p>When you use the quote or order form, your details open in WhatsApp (or your email app) and are only sent when you choose to send them. We receive the name, contact details and shipment information you include, and use it to reply and to provide our services.</p>
 <h2>How long we keep it</h2><p>We keep enquiry and client records for as long as needed to provide our services and meet legal and accounting requirements.</p>
 <h2>Your rights</h2><p>You can ask to see, correct or delete the personal information we hold about you by emailing <a href="mailto:{e(S["email"])}">{e(S["email"])}</a>.</p>
-<h2>Cookies</h2><p>This website does not use advertising cookies. If we add analytics in future, we will ask for your consent first.</p>
+<h2 id="cookies">Cookies and analytics</h2><p>We do not use advertising cookies. With your consent, prepcenters.co.uk and blog.prepcenters.co.uk use Google Analytics 4 to see how visitors use our sites, for example which pages are viewed and whether someone clicks to contact us. Google Analytics only loads after you click Accept, and we never send your name, email or phone number to it. We keep your choice in a cookie called pc_consent for 12 months. You can change your choice at any time with the Cookie settings link at the bottom of every page.</p>
 </div></section>'''
 render("/privacy-policy/", "Privacy Policy | Prep Centers", "How Prep Centers collects and uses personal information sent through this website.", privacy, "privacy")
 nf = f'''<section class="phero"><div class="wrap"><span class="tag">404</span><h1>{words("This box went to the *wrong* shelf.")}</h1><p class="phero__lead">The page you're looking for isn't here. Try one of our services or get in touch.</p>
@@ -306,17 +325,17 @@ for f in sorted((SRC / "posts").glob("*.md")):
 POSTS.sort(key=lambda m: m["date"], reverse=True)
 BLOG_DIR = ROOT / "blog"
 for old in BLOG_DIR.glob("*"):
-    if old.name in (".htaccess",): continue
+    if old.name in (".htaccess", "og"): continue
     shutil.rmtree(old) if old.is_dir() else old.unlink()
 BURLS = []
 def blog_abs(out):
     out = _re.sub(r'(href|src)="/(?!/)', lambda m: f'{m.group(1)}="{MAIN}/', out)
     return out.replace(f'href="{MAIN}/blog/', f'href="{BLOG}/')
-def blog_render(path, title, desc, body, schema=None, noindex=False):
+def blog_render(path, title, desc, body, schema=None, noindex=False, og=None, ogtype="website"):
     canon = BLOG + path
     out = P["head"] + P["header"] + body + P["footer"]
-    rep = {"TITLE": e(title), "DESC": e(desc), "ROBOTS": "noindex" if noindex else "index, follow, max-image-preview:large", "CANON": canon, "VER": VER, "BODY": "blog", "ORG": json.dumps(ORG),
-           "NAV_SERVICES": nav_services, "FOOT_SERVICES": foot_services, "EMAIL": S["email"], "PHONE": S["phone"], "PHONE_TEL": S["phone_tel"], "WA": WA,
+    rep = {"TITLE": e(title), "DESC": e(desc), "ROBOTS": "noindex" if noindex else "index, follow, max-image-preview:large", "CANON": canon, "VER": VER, "BODY": "blog", "ORG": json.dumps(ORG), "OGIMG": og or BLOG + "/og/blog.png", "OGTYPE": ogtype,
+           "NAV_SERVICES": nav_services, "FOOT_SERVICES": foot_services, "EMAIL": S["email"], "PHONE": S["phone"], "PHONE_TEL": S["phone_tel"], "WA": WA, "GA": S.get("ga_id", ""),
            "ADDRESS": ADDR, "US_ADDRESS": US_ADDR, "YEAR": str(datetime.date.today().year)}
     for k, v in rep.items(): out = out.replace("{{" + k + "}}", v)
     out = out.replace('<a href="/contact/">Contact</a>\n    </nav>', f'<a href="/blog/" aria-current="page">Blog</a>\n      <a href="/contact/">Contact</a>\n    </nav>', 1)
@@ -340,6 +359,7 @@ def fmt(d): return datetime.date.fromisoformat(d).strftime("%-d %b %Y")
 used = [t for t in TOPICS if any(m["topic"] == t for m in POSTS)]
 chips = '<button class="bchip is-on" data-filter="all">All guides</button>' + "".join(f'<button class="bchip" data-filter="{t}">{e(TOPICS[t][0])}</button>' for t in used)
 feat = POSTS[0]
+OG.make(ROOT, BLOG_DIR / "og/blog.png", "Guides for Amazon and ecommerce sellers", "The Prep Centers blog", "BLOG", "blog.prepcenters.co.uk")
 bhome = f'''
 <section class="phero bhero"><div class="grid-bg"></div><div class="wrap">
   <nav class="crumbs"><a href="/">prepcenters.co.uk</a><span>/</span><span>Blog</span></nav>
@@ -393,7 +413,9 @@ for m in POSTS:
                "author": {"@type": "Organization", "name": "Prep Centers", "url": MAIN + "/"}, "publisher": {"@type": "Organization", "name": "Prep Centers", "logo": {"@type": "ImageObject", "url": MAIN + "/assets/logo-icon.svg"}}, "mainEntityOfPage": canon},
               {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Blog", "item": BLOG + "/"}, {"@type": "ListItem", "position": 2, "name": m["title"], "item": canon}]}]
     if faqs: schema.append(faq_schema(faqs))
-    blog_render(f'/{m["slug"]}/', m["title"] + " | Prep Centers", m["description"], body, schema)
+    OG.make(ROOT, BLOG_DIR / f'og/{m["slug"]}.png', m["title"], TOPICS[m["topic"]][0], TOPICS[m["topic"]][1], "blog.prepcenters.co.uk")
+    schema[0]["image"] = f'{BLOG}/og/{m["slug"]}.png'
+    blog_render(f'/{m["slug"]}/', m["title"] if len(m["title"]) > 52 else m["title"] + " | Prep Centers", m.get("meta", m["description"]), body, schema, og=f'{BLOG}/og/{m["slug"]}.png', ogtype="article")
 
 blog_render("/404.html", "Page not found | Prep Centers Blog", "This guide could not be found.", f'<section class="phero"><div class="wrap"><span class="tag">404</span><h1>{words("This guide went to the *wrong* shelf.")}</h1><div class="hero__ctas"><a class="btn btn--lime" href="{BLOG}/">Blog home</a><a class="btn btn--ghost" href="/">prepcenters.co.uk</a></div></div></section><section class="section"><div class="wrap"><div class="bgrid">{"".join(bcard(x) for x in POSTS[:3])}</div></div></section>', noindex=True)
 (BLOG_DIR / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{u}</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></url>\n" for u in BURLS) + "</urlset>\n")
@@ -404,8 +426,13 @@ RewriteCond %{HTTP_HOST} ^(www\\.)?prepcenters\\.co\\.uk$ [NC]
 RewriteRule ^(.*)$ https://blog.prepcenters.co.uk/$1 [L,R=301]
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://blog.prepcenters.co.uk%{REQUEST_URI} [L,R=301]
+<FilesMatch "\\.key$">
+  Require all denied
+</FilesMatch>
 ErrorDocument 404 /404.html
 """)
+(BLOG_DIR / "llms.txt").write_text("# Prep Centers Blog\n\n> Guides on Amazon FBA prep, sending stock to Amazon UK, shipping from China, FBA vs FBM and 3PL fulfilment, written by Prep Centers (London, UK and Overland Park, Kansas, USA). Main site: https://prepcenters.co.uk/\n\n## Guides\n" + "".join(f'- [{m["title"]}]({BLOG}/{m["slug"]}/): {m["description"]}\n' for m in POSTS))
+(ROOT / "llms.txt").write_text("# Prep Centers\n\n> Amazon FBA prep centre, storage and 3PL ecommerce fulfilment with warehouses in London (UK) and Overland Park, Kansas (USA). Sister company of Amazioo Limited (amazioo.com). Contact: info@prepcenters.co.uk, WhatsApp +1 307-207-6782.\n\n## Services\n" + "".join(f'- [{x["title"]}]({MAIN}/{x["slug"]}/): {x["desc"]}\n' for x in SVCS) + f"\n## Company\n- [About]({MAIN}/about/)\n- [Book an order]({MAIN}/order/)\n- [Contact and quote]({MAIN}/contact/)\n\n## Blog\n- [Prep Centers blog]({BLOG}/): guides for Amazon and ecommerce sellers\n")
 print("blog posts:", len(POSTS))
 today = datetime.date.today().isoformat()
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in URLS if not u.endswith("/booking/")) + "</urlset>\n")

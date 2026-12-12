@@ -103,7 +103,7 @@
         isOrder && d.get("skus") ? "SKUs: " + d.get("skus") : "", isOrder && d.get("units") ? "Units: " + d.get("units") : "", isOrder && d.get("cartons") ? "Cartons/pallets: " + d.get("cartons") : "",
         isOrder && d.get("eta") ? "Arriving: " + d.get("eta") : "", isOrder && d.get("from") ? "Shipping from: " + d.get("from") : "",
         "Services: " + svcs.join(", "), d.get("message") ? "Details: " + d.get("message") : ""].filter(Boolean).join("\n");
-      try { if (window.gtag) gtag("event", "generate_lead", { method: isOrder ? "order_form" : "quote_form" }); } catch (x) {}
+      try { if (window.pcTrack) pcTrack("generate_lead", { method: isOrder ? "order_form" : "quote_form", page: location.hostname + location.pathname }); } catch (x) {}
       window.open("https://wa.me/" + window.PC_WA + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
       var ml = $(".qf__mail", f);
       if (ml) { ml.href = "mailto:" + window.PC_EMAIL + "?subject=" + encodeURIComponent((isOrder ? "Order: " : "Quote request: ") + name) + "&body=" + encodeURIComponent(msg); ml.hidden = false; }

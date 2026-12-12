@@ -1,0 +1,12 @@
+# Prep Centers Blog
+
+> Guides on Amazon FBA prep, sending stock to Amazon UK, shipping from China, FBA vs FBM and 3PL fulfilment, written by Prep Centers (London, UK and Overland Park, Kansas, USA). Main site: https://prepcenters.co.uk/
+
+## Guides
+- [How to Send Stock to Amazon FBA UK: Step-by-Step Guide](https://blog.prepcenters.co.uk/how-to-send-stock-to-amazon-fba-uk/): A plain step-by-step guide to sending stock to Amazon FBA UK: creating the shipment, labelling units and cartons, packing, booking delivery and avoiding the mistakes that cause delays.
+- [What Is a 3PL? A Simple Guide for UK E-commerce Sellers](https://blog.prepcenters.co.uk/what-is-a-3pl-uk/): What a 3PL (third-party logistics provider) does, how it differs from Amazon FBA and a prep centre, what it costs to think about, and when a UK online seller should use one.
+- [Amazon FBA vs FBM: Which Is Best for UK Sellers?](https://blog.prepcenters.co.uk/amazon-fba-vs-fbm-uk/): Amazon FBA vs FBM explained for UK sellers: how each works, the costs and control you trade, when each makes sense, and how many sellers use both.
+- [7 Reasons Amazon FBA Shipments Get Delayed or Rejected in the UK](https://blog.prepcenters.co.uk/amazon-fba-shipment-delayed-rejected-uk/): The most common reasons Amazon FBA shipments are delayed, refused or charged extra in the UK, from wrong labels and heavy cartons to missing box contents, and how to avoid each one.
+- [How to Choose an Amazon FBA Prep Centre in the UK: 10 Questions to Ask](https://blog.prepcenters.co.uk/how-to-choose-fba-prep-centre-uk/): Ten questions to ask before choosing an Amazon FBA prep centre in the UK, covering pricing, checks, turnaround, communication, storage, insurance and minimum volumes.
+- [How Much Does an FBA Prep Centre Cost in the UK?](https://blog.prepcenters.co.uk/fba-prep-centre-cost-uk/): What decides the cost of an FBA prep centre in the UK: per-unit prep, extra prep for some products, storage, shipping and order fulfilment, plus how to get an accurate quote.
+- [How to Ship Products from China to Amazon FBA UK](https://blog.prepcenters.co.uk/ship-from-china-to-amazon-fba-uk/): How UK Amazon sellers get stock from Chinese suppliers to Amazon FBA: shipping options, freight forwarders, customs and import VAT basics, and why many sellers route stock through a UK prep centre.

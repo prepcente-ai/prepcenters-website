@@ -15,7 +15,7 @@ RewriteRule ^find-wholesale-suppliers-amazon-fba/?$ https://blog.prepcenters.co.
 RewriteRule ^increase-ecommerce-product-conversion/?$ https://blog.prepcenters.co.uk/ [L,R=301]
 RewriteRule ^(blog|category/.*|tag/.*|author/.*)/?$ https://blog.prepcenters.co.uk/ [L,R=301]
 RedirectMatch 404 ^/(src|\.git)(/|$)
-<FilesMatch "^(build\.py|README\.md)$">
+<FilesMatch "^(build\.py|README\.md|.*\.key)$">
   Require all denied
 </FilesMatch>
 ErrorDocument 404 /404.html

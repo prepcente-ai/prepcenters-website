@@ -477,3 +477,19 @@ html{overflow-x:clip}
 @media (max-width:900px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bfeat{grid-template-columns:1fr}.bfeat .bcov--big{min-height:220px}}
 @media (max-width:640px){.bgrid{grid-template-columns:1fr}.bhead{flex-direction:column;align-items:start}.bowner{grid-template-columns:1fr}.bowner img{width:96px;height:96px}.bbox{padding:22px}.bmeta span+span:before{margin-right:10px}.bmeta{gap:6px 10px}}
 .bhero .phero__glyph{top:auto;bottom:-10px;transform:none;-webkit-text-stroke-color:rgba(132,223,92,.22)}
+/* cookie consent */
+.ck{position:fixed;left:16px;bottom:16px;z-index:120;max-width:400px;padding:16px 18px;border-radius:18px;background:rgba(7,17,13,.96);color:#fff;border:1px solid var(--line-d);box-shadow:0 18px 50px rgba(0,0,0,.4);font-size:14px;line-height:1.5}
+.ck p{margin:0 0 12px}.ck a{color:var(--lime);text-decoration:underline}
+.ck__btns{display:flex;gap:10px;justify-content:flex-end}
+.ck button{font:inherit;font-weight:600;cursor:pointer;border-radius:999px;padding:9px 18px;border:1px solid var(--line-d);background:transparent;color:#fff}
+.ck .ck__yes{background:var(--lime);border-color:var(--lime);color:var(--night)}
+@media (max-width:640px){.ck{right:16px;bottom:84px;max-width:none}}
+/* blog guides on service pages */
+.ggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.gcard{display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);transition:transform .3s,border-color .3s}
+.gcard:hover{transform:translateY(-5px);border-color:var(--lime-d)}
+.gcard__k{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--lime-d)}
+.gcard h3{font-size:20px;line-height:1.2}.gcard p{margin:0;color:var(--ink-3);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gcard__go{margin-top:auto;font-weight:700;color:var(--lime-d);font-size:15px}
+.gmore{margin-top:26px;text-align:center}
+@media (max-width:900px){.ggrid{grid-template-columns:1fr}}
