@@ -3,6 +3,7 @@
 > Guides on Amazon FBA prep, sending stock to Amazon UK, shipping from China, FBA vs FBM and 3PL fulfilment, written by Prep Centers (London, UK and Overland Park, Kansas, USA). Main site: https://prepcenters.co.uk/
 
 ## Guides
+- [What Is an FNSKU? FNSKU vs UPC and EAN for Amazon UK Sellers](https://blog.prepcenters.co.uk/what-is-fnsku-amazon/): What an FNSKU is, how it differs from a UPC or EAN barcode, when Amazon needs its own barcode on your units, and how to print and apply FNSKU labels correctly.
 - [How to Send Stock to Amazon FBA UK: Step-by-Step Guide](https://blog.prepcenters.co.uk/how-to-send-stock-to-amazon-fba-uk/): A plain step-by-step guide to sending stock to Amazon FBA UK: creating the shipment, labelling units and cartons, packing, booking delivery and avoiding the mistakes that cause delays.
 - [What Is a 3PL? A Simple Guide for UK E-commerce Sellers](https://blog.prepcenters.co.uk/what-is-a-3pl-uk/): What a 3PL (third-party logistics provider) does, how it differs from Amazon FBA and a prep centre, what it costs to think about, and when a UK online seller should use one.
 - [Amazon FBA vs FBM: Which Is Best for UK Sellers?](https://blog.prepcenters.co.uk/amazon-fba-vs-fbm-uk/): Amazon FBA vs FBM explained for UK sellers: how each works, the costs and control you trade, when each makes sense, and how many sellers use both.

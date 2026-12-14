@@ -11,7 +11,7 @@ Status: `todo`, `done` (with date). Work from the top. Old WordPress slugs keep 
 | done 2026-12-08 | how-to-choose-fba-prep-centre-uk | How to choose an FBA prep centre (10 questions) | fba-prep | FBA, STK, 3PL |
 | done 2026-12-07 | fba-prep-centre-cost-uk | How much does an FBA prep centre cost | fba-prep | FBA, STK, BOX |
 | done 2026-12-06 | ship-from-china-to-amazon-fba-uk | How to ship from China to Amazon FBA UK | shipping | FBA, SKU, STK |
-| todo | what-is-fnsku-amazon | What is an FNSKU and how is it different from a UPC/EAN? | fba-prep | SKU, FBA |
+| done 2026-12-14 | what-is-fnsku-amazon | What is an FNSKU and how is it different from a UPC/EAN? | fba-prep | SKU, FBA |
 | todo | find-wholesale-suppliers-amazon-fba | How to find wholesale suppliers for Amazon FBA in the UK (old WordPress URL) | seller-tips | FBA, STK |
 | todo | amazon-fba-polybag-requirements-uk | Amazon FBA polybag and suffocation warning rules explained | fba-prep | FBA, SKU |
 | todo | amazon-fba-carton-size-weight-limits-uk | Amazon FBA carton size and weight limits for UK shipments | shipping | BOX, FBA |
