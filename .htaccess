@@ -9,9 +9,10 @@ RewriteRule ^amazon-fba-vs-fbm-uk/?$ https://blog.prepcenters.co.uk/amazon-fba-v
 RewriteRule ^how-to-choose-fba-prep-centre-uk/?$ https://blog.prepcenters.co.uk/how-to-choose-fba-prep-centre-uk/ [L,R=301]
 RewriteRule ^how-to-send-stock-to-amazon-fba-uk/?$ https://blog.prepcenters.co.uk/how-to-send-stock-to-amazon-fba-uk/ [L,R=301]
 RewriteRule ^fba-prep-centre-cost-uk/?$ https://blog.prepcenters.co.uk/fba-prep-centre-cost-uk/ [L,R=301]
-RewriteRule ^furniture-fulfilment-services-guide/?$ https://blog.prepcenters.co.uk/ [L,R=301]
-RewriteRule ^best-shipping-software-for-ecommerce/?$ https://blog.prepcenters.co.uk/ [L,R=301]
-RewriteRule ^find-wholesale-suppliers-amazon-fba/?$ https://blog.prepcenters.co.uk/ [L,R=301]
+RewriteRule ^furniture-fulfilment-services-guide/?$ https://blog.prepcenters.co.uk/furniture-fulfilment-services-guide/ [L,R=301]
+RewriteRule ^best-shipping-software-for-ecommerce/?$ https://blog.prepcenters.co.uk/best-shipping-software-for-ecommerce/ [L,R=301]
+RewriteRule ^find-wholesale-suppliers-amazon-fba/?$ https://blog.prepcenters.co.uk/find-wholesale-suppliers-amazon-fba/ [L,R=301]
+RewriteRule ^when-while-lovely-valley-teems-with-vapour/?$ https://prepcenters.co.uk/ [L,R=301]
 RewriteRule ^increase-ecommerce-product-conversion/?$ https://blog.prepcenters.co.uk/ [L,R=301]
 RewriteRule ^(blog|category/.*|tag/.*|author/.*)/?$ https://blog.prepcenters.co.uk/ [L,R=301]
 RedirectMatch 404 ^/(src|\.git)(/|$)
