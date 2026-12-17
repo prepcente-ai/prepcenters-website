@@ -18,7 +18,7 @@ Status: `todo`, `done` (with date). Work from the top. Old WordPress slugs keep 
 | done 2026-12-16 | best-shipping-software-for-ecommerce | Best shipping software for UK ecommerce sellers (old WordPress URL) | fulfilment | 3PL |
 | todo | amazon-fba-storage-fees-how-to-reduce-uk | How to reduce Amazon FBA storage fees with outside storage | seller-tips | STK, FBA |
 | todo | prep-centre-vs-doing-fba-prep-yourself | Prep centre vs doing FBA prep yourself: an honest comparison | fba-prep | FBA, SKU |
-| todo | increase-ecommerce-product-conversion | How to increase ecommerce product conversion (old WordPress URL) | seller-tips | 3PL |
+| done 2026-12-17 | increase-ecommerce-product-conversion | How to increase ecommerce product conversion (old WordPress URL) | seller-tips | 3PL |
 | todo | amazon-fba-bundles-sets-prep-uk | How to prep bundles and multi-packs for Amazon FBA | fba-prep | FBA, SKU |
 | todo | 2-step-dropshipping-explained | What is 2-step dropshipping and when does it make sense? | fulfilment | 3PL, STK |
 | done 2026-12-16 | furniture-fulfilment-services-guide | Furniture and bulky item fulfilment: a seller's guide (old WordPress URL) | fulfilment | 3PL, STK |

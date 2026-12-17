@@ -13,7 +13,7 @@ RewriteRule ^furniture-fulfilment-services-guide/?$ https://blog.prepcenters.co.
 RewriteRule ^best-shipping-software-for-ecommerce/?$ https://blog.prepcenters.co.uk/best-shipping-software-for-ecommerce/ [L,R=301]
 RewriteRule ^find-wholesale-suppliers-amazon-fba/?$ https://blog.prepcenters.co.uk/find-wholesale-suppliers-amazon-fba/ [L,R=301]
 RewriteRule ^when-while-lovely-valley-teems-with-vapour/?$ https://prepcenters.co.uk/ [L,R=301]
-RewriteRule ^increase-ecommerce-product-conversion/?$ https://blog.prepcenters.co.uk/ [L,R=301]
+RewriteRule ^increase-ecommerce-product-conversion/?$ https://blog.prepcenters.co.uk/increase-ecommerce-product-conversion/ [L,R=301]
 RewriteRule ^(blog|category/.*|tag/.*|author/.*)/?$ https://blog.prepcenters.co.uk/ [L,R=301]
 RedirectMatch 404 ^/(src|\.git)(/|$)
 <FilesMatch "^(build\.py|seo_check\.py|README\.md|.*\.key)$">
