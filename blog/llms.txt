@@ -3,6 +3,7 @@
 > Guides on Amazon FBA prep, sending stock to Amazon UK, shipping from China, FBA vs FBM and 3PL fulfilment, written by Prep Centers (London, UK and Overland Park, Kansas, USA). Main site: https://prepcenters.co.uk/
 
 ## Guides
+- [Amazon FBA Polybag Rules and Suffocation Warnings for UK Sellers](https://blog.prepcenters.co.uk/amazon-fba-polybag-requirements-uk/): Which products Amazon wants bagged, what a compliant polybag looks like, when a suffocation warning is needed, and the bagging mistakes that cause problems at the fulfilment centre.
 - [How to Increase Conversion for Your Ecommerce Products](https://blog.prepcenters.co.uk/increase-ecommerce-product-conversion/): Simple, practical ways to turn more visitors into buyers: better photos, clear descriptions, video, shipping offers, reviews, trust signals and an easy checkout.
 - [Best Shipping Software for Ecommerce in the UK (2026 Guide)](https://blog.prepcenters.co.uk/best-shipping-software-for-ecommerce/): A practical guide to shipping software for UK online sellers: what it does, the main tools (Royal Mail Click & Drop, Veeqo, ShipStation, Shiptheory, Sendcloud, Easyship), and how to choose one.
 - [How to Find Wholesale Suppliers for Amazon FBA in the UK](https://blog.prepcenters.co.uk/find-wholesale-suppliers-amazon-fba/): Where UK Amazon sellers find genuine wholesale suppliers, how to check them, what documents Amazon may ask for, and how to get the stock from the supplier to Amazon FBA.

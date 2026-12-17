@@ -13,7 +13,7 @@ Status: `todo`, `done` (with date). Work from the top. Old WordPress slugs keep 
 | done 2026-12-06 | ship-from-china-to-amazon-fba-uk | How to ship from China to Amazon FBA UK | shipping | FBA, SKU, STK |
 | done 2026-12-14 | what-is-fnsku-amazon | What is an FNSKU and how is it different from a UPC/EAN? | fba-prep | SKU, FBA |
 | done 2026-12-16 | find-wholesale-suppliers-amazon-fba | How to find wholesale suppliers for Amazon FBA in the UK (old WordPress URL) | seller-tips | FBA, STK |
-| todo | amazon-fba-polybag-requirements-uk | Amazon FBA polybag and suffocation warning rules explained | fba-prep | FBA, SKU |
+| done 2026-12-17 | amazon-fba-polybag-requirements-uk | Amazon FBA polybag and suffocation warning rules explained | fba-prep | FBA, SKU |
 | todo | amazon-fba-carton-size-weight-limits-uk | Amazon FBA carton size and weight limits for UK shipments | shipping | BOX, FBA |
 | done 2026-12-16 | best-shipping-software-for-ecommerce | Best shipping software for UK ecommerce sellers (old WordPress URL) | fulfilment | 3PL |
 | todo | amazon-fba-storage-fees-how-to-reduce-uk | How to reduce Amazon FBA storage fees with outside storage | seller-tips | STK, FBA |
